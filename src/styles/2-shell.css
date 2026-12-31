@@ -1,0 +1,613 @@
+/* The page around the tools. */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px clamp(14px, 4vw, 36px);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 1.28rem;
+  letter-spacing: -0.01em;
+}
+.brand b {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
+}
+.brand i {
+  font-style: normal;
+  color: var(--acc);
+}
+.mark {
+  width: 34px;
+  height: 34px;
+}
+.mark .page {
+  fill: var(--acc);
+}
+.mark .fold {
+  fill: var(--fold);
+}
+.mark .tool {
+  fill: var(--amber);
+}
+.mark .nut {
+  fill: var(--nut);
+}
+.search {
+  flex: 1;
+  max-width: 460px;
+  margin-left: auto;
+}
+.search input {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--bg);
+}
+#theme {
+  min-width: 36px; /* as with its icon, which is not there from the start */
+  min-height: 36px;
+}
+#github {
+  margin-left: -10px; /* the two icons belong together */
+  color: inherit;
+}
+#github svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 26px clamp(14px, 4vw, 36px) 60px;
+  outline: 0;
+}
+.foot {
+  padding: 16px clamp(14px, 4vw, 36px);
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Shown while the page is loading. Mostly that is over before anything is drawn, so the word waits a
+   second and the advice until it takes suspiciously long. The height keeps the footer off the screen.
+   Without JavaScript there is no theme, and the advice for that case is all there is to read. */
+.loading {
+  min-height: 100vh;
+}
+:root:not([data-theme]) .loading {
+  display: none;
+}
+.loading p {
+  visibility: hidden;
+  animation: appear 0s 1s forwards;
+}
+.loading .late {
+  animation-delay: 10s;
+}
+@keyframes appear {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---------- start page ---------- */
+
+.unsaved:not(:empty) {
+  margin-bottom: 26px;
+}
+.unsaved h2 {
+  margin-top: 0;
+}
+/* A paper slip: what is wrong with the file, and a part to tear off with the number of tools. */
+.slip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  margin: 0 1px; /* for the line around it, so that it ends where the tools below end */
+  /* A line that follows the holes, which a border cannot do. */
+  filter: drop-shadow(1px 0 0 var(--slip-edge)) drop-shadow(-1px 0 0 var(--slip-edge))
+    drop-shadow(0 1px 0 var(--slip-edge)) drop-shadow(0 -1px 0 var(--slip-edge));
+}
+.sheet,
+.stub {
+  --holes: radial-gradient(circle at 50% 100%, #0000 5px, #000 5.6px) 0 100% / 20px 100% repeat-x;
+  -webkit-mask: var(--holes);
+  mask: var(--holes);
+}
+.sheet {
+  padding: 24px 28px 23px; /* with the holes it looks the same above and below */
+  background: var(--slip);
+  border-radius: 6px 14px 14px 0;
+}
+.sheet h1 {
+  margin-left: -1px; /* the W has a little space of its own */
+  font-size: clamp(1.5rem, 3.4vw, 1.75rem);
+}
+.sheet .lead {
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0 24px;
+}
+.rows label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 5px 0;
+  font:
+    500 1.12rem/1.15 'Barlow Semi Condensed',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.rows span {
+  padding-bottom: 1px; /* the letters of this font sit low in their line */
+}
+.rows input {
+  flex: none;
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  border: 1.5px solid var(--slip-line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.rows label:hover input {
+  border-color: var(--ink);
+}
+.rows input:checked {
+  border-color: var(--amber);
+  background: var(--amber)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4.5 8-10' fill='none' stroke='%231c1f24' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* With forced colours the browser's own boxes can be seen, ours cannot. */
+@media (forced-colors: active) {
+  .rows input {
+    appearance: auto;
+  }
+}
+.stub {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 20px 28px 24px;
+  background: var(--stub);
+  color: var(--stub-ink);
+  border-radius: 14px 6px 0 14px;
+  font:
+    500 1.05rem/1.2 'Barlow Semi Condensed',
+    system-ui,
+    sans-serif;
+}
+.stub::before {
+  content: '';
+  position: absolute;
+  inset: 14px auto 14px 0;
+  border-left: 1.5px dashed var(--slip-line);
+  opacity: 0.6;
+}
+.stub b {
+  font:
+    900 3.1rem/0.95 Nunito,
+    system-ui,
+    sans-serif;
+  color: var(--amber);
+}
+.stub button {
+  position: relative;
+  margin: 4px 0 0 -8px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stub button:focus-visible {
+  outline-color: var(--stub-ink);
+  outline-offset: -2px;
+}
+.spanner {
+  position: absolute;
+  right: -34px;
+  bottom: -34px;
+  width: 170px;
+  fill: var(--stub-ink);
+  opacity: 0.2;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.spanner path {
+  fill: inherit;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 10px;
+}
+h1 + .grid {
+  margin-top: 16px;
+}
+.tile {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  text-decoration: none;
+  color: inherit;
+  align-items: flex-start;
+}
+.tile:hover {
+  border-color: var(--acc);
+}
+.tile .ico {
+  color: var(--acc);
+  background: var(--soft);
+  padding: 8px;
+  border-radius: 8px;
+}
+.tile b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tile small {
+  color: var(--mute);
+  line-height: 1.35;
+  display: block;
+  margin-top: 3px;
+}
+
+/* ---------- tool page ---------- */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+  text-decoration: none;
+  font-size: 0.92rem;
+  margin-bottom: 12px;
+}
+.back:hover {
+  color: var(--acc);
+}
+.drop {
+  border: 2px dashed var(--line2);
+  border-radius: 14px;
+  background: var(--card);
+  padding: clamp(26px, 6vw, 56px) 20px;
+  text-align: center;
+}
+.drop p {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+.drop + .f {
+  margin-top: 18px;
+}
+.over .drop {
+  border-color: var(--acc);
+  background: var(--soft);
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.side {
+  position: sticky;
+  top: 76px;
+  padding-bottom: 0; /* .go brings its own */
+  max-height: max(340px, calc(100vh - 235px));
+  overflow: auto;
+  scroll-padding-bottom: 100px; /* what gets the focus must not be behind the button */
+}
+/* The button stays in sight while long options scroll away behind it. */
+.go {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 8px 0 16px;
+  background: var(--card);
+}
+.go.more::before {
+  content: 'More options \2193';
+  position: absolute;
+  inset: auto 0 100%;
+  padding: 18px 0 2px;
+  background: linear-gradient(transparent, var(--card) 45%);
+  color: var(--mute);
+  font-size: 0.85rem;
+  text-align: center;
+  pointer-events: none;
+}
+.end {
+  height: 1px;
+  margin-top: -1px;
+}
+.go .bar {
+  margin: 8px 0 0;
+}
+.prog:not(:empty) {
+  margin-top: 12px;
+}
+.prog .lead {
+  margin: 6px 0 10px;
+}
+/* During a run nothing may be changed. */
+[inert] {
+  opacity: 0.55;
+}
+.messages,
+.results {
+  scroll-margin: 84px 0 20px; /* not under the header */
+}
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.files li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  min-width: 0;
+}
+.files li.drag {
+  opacity: 0.45;
+}
+.files li.into {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 2px var(--acc);
+}
+.files .nm {
+  flex: 1;
+  min-width: 0;
+}
+.files .nm b {
+  display: block;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left; /* also for names that are written from right to left */
+}
+.files .nm small {
+  color: var(--mute);
+}
+.thumb {
+  width: 44px;
+  height: 54px;
+  flex: none;
+  display: grid;
+  grid-template: 100% / 100%; /* so that a tall page shrinks instead of being cut off */
+  place-items: center;
+  background: var(--bg);
+  border-radius: 5px;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.thumb canvas {
+  max-width: 100%;
+  max-height: 100%;
+  outline: 1px solid var(--line); /* the edge of a white page */
+  outline-offset: -1px;
+  background: repeating-conic-gradient(var(--line) 0 25%, var(--card) 0 50%) 0 0/12px 12px;
+}
+
+/* ---------- results ---------- */
+
+.res {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.res li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: var(--card);
+}
+.res .nm {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.res b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  text-align: left;
+}
+.res > li > .ico {
+  color: var(--acc);
+}
+.res small {
+  display: block;
+  color: var(--mute);
+}
+.res .thumb {
+  width: 52px;
+  height: 52px;
+}
+
+/* ---------- dialogs ---------- */
+
+.choice h3 {
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  color: var(--mute);
+}
+.choice .bar {
+  margin: 0;
+}
+
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 20px;
+  max-width: min(560px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: var(--shade);
+}
+dialog h2 {
+  margin-top: 0;
+}
+.lic {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    12px/1.45 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  max-height: 40vh;
+  overflow: auto;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 50;
+  width: max-content;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+}
+#toast.on {
+  opacity: 1;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 860px) {
+  html {
+    scroll-padding-bottom: 100px; /* here the button sticks to the window */
+  }
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    position: static;
+    max-height: none;
+    overflow: visible; /* so that the button sticks to the window instead */
+  }
+  .top {
+    gap: 10px;
+  }
+  .slip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet {
+    padding: 18px 16px 22px;
+    border-radius: 6px 6px 14px 14px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .rows {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0 14px;
+  }
+  .rows label {
+    gap: 10px;
+    font-size: 1.04rem;
+  }
+  .stub {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 20px;
+    border-radius: 14px 14px 0 0;
+  }
+  .stub::before {
+    inset: 0 14px auto;
+    border-left: 0;
+    border-top: 1.5px dashed var(--slip-line);
+  }
+  .stub b {
+    font-size: 2.2rem;
+  }
+  .stub button {
+    margin: 0 -8px 0 auto;
+  }
+  .spanner {
+    right: 76px;
+    bottom: -42px;
+    width: 118px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  }
+  .tile {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .brand b {
+    display: none;
+  }
+}

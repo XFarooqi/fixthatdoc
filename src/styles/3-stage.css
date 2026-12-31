@@ -1,0 +1,224 @@
+/* The box editor (src/ui/stage.js) and the grid of page pictures. */
+
+.stage {
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  overflow: hidden;
+}
+.st-frame {
+  position: relative;
+  width: min(100%, calc(66vh * var(--ar, 1)));
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.18);
+  background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/16px 16px;
+}
+.st-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+.st-layer {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.st-box {
+  position: absolute;
+  border: 1.5px solid #0f7a75;
+  background: rgba(15, 122, 117, 0.13);
+  cursor: move;
+  touch-action: none;
+}
+.st-box.on {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 3px #0f7a75;
+}
+.st-box.crop {
+  background: none;
+  box-shadow: none;
+}
+.st-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.st-shade div {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(10, 14, 16, 0.5);
+}
+.st-box.black {
+  background: #000;
+  border-color: #000;
+}
+.st-box.black:not(.on) {
+  opacity: 0.82;
+}
+.st-box.clear {
+  background: none;
+  border-style: dashed;
+}
+.st-h {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 2px solid #0f7a75;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+.st-h::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.st-h.nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.st-h.ne {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+.st-h.sw {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+.st-h.se {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+.st-h.n {
+  left: 50%;
+  top: 0;
+  cursor: ns-resize;
+}
+.st-h.s {
+  left: 50%;
+  top: 100%;
+  cursor: ns-resize;
+}
+.st-h.e {
+  left: 100%;
+  top: 50%;
+  cursor: ew-resize;
+}
+.st-h.w {
+  left: 0;
+  top: 50%;
+  cursor: ew-resize;
+}
+/* Where boxes are drawn over lines of text, the chosen one and its button come to the front, and with a mouse its
+   handles hardly reach out of it, so that a box for the next line can start there. See MOUSE_REACH in stage.js. */
+.st-areas .st-box.on {
+  z-index: 1;
+}
+.st-areas .narrow .st-h:is(.n, .s),
+.st-areas .low .st-h:is(.e, .w) {
+  display: none;
+}
+@media not all and (any-pointer: coarse) {
+  .st-areas .st-h {
+    pointer-events: none;
+  }
+  .st-areas .st-h::after {
+    pointer-events: auto;
+    inset: -7px;
+  }
+  .st-areas .st-h:is(.n, .nw, .ne)::after {
+    top: 3px;
+  }
+  .st-areas .st-h:is(.s, .sw, .se)::after {
+    bottom: 3px;
+  }
+  .st-areas .st-h:is(.w, .nw, .sw)::after {
+    left: 3px;
+  }
+  .st-areas .st-h:is(.e, .ne, .se)::after {
+    right: 3px;
+  }
+}
+.st-x {
+  position: absolute;
+  right: -13px;
+  top: -34px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #b3261e;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 12px;
+}
+.pg {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.82rem;
+  min-width: 0;
+}
+.pg .pic {
+  height: 150px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pg canvas,
+.pg img {
+  max-width: 100%;
+  max-height: 150px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: #fff;
+}
+.pg.sel {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 2px var(--acc);
+}
+.pg.drag {
+  opacity: 0.4;
+}
+.pg.into {
+  border-color: var(--acc);
+  border-style: dashed;
+}
+.pg .bar {
+  margin: 6px 0 0;
+  gap: 2px;
+  justify-content: center;
+}
+.pg .ghost {
+  padding: 5px;
+}
+
+@media (forced-colors: active) {
+  .st-box.on,
+  .pg.sel {
+    outline: 3px solid Highlight;
+  }
+  .st-pic,
+  .st-shade {
+    forced-color-adjust: none;
+  }
+}

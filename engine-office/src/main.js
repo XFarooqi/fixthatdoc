@@ -1,0 +1,23 @@
+// Entry of the document engine. The page reads it as window.OfficeEngine.
+export { initShaper, initSubsetter } from './hb.js';
+export { TextEngine, FAMILIES, familyOf } from './text.js';
+export { hasRTL, isUrdu, baseDirection } from './writing.js';
+export { PdfFont, slant, tj, f2, rgb } from './emit.js';
+export { docToPdf } from './topdf.js';
+export { Warn } from './warn.js';
+export { FileError } from './xmlzip.js';
+export { readDocx } from './read-docx.js';
+export { readPptx } from './read-pptx.js';
+export { readXlsx } from './read-xlsx.js';
+export { readWorkbook, warnOfExtras } from './read-workbook.js';
+export { readHtml, readMarkdown, readText, readCsvRows } from './read-html.js';
+export { readPdf } from './read-pdf.js';
+export { toDocx, toHtml, toMarkdown, toText, toXlsx, toPptx } from './writers.js';
+export { headsIntoText } from './flow-heads.js';
+export { parseCsv, rowsToCsv } from './csv.js';
+export { jsonToRows, rowsToRecords } from './json-rows.js';
+export { rowsToXlsx, sheetRows, bookInfo } from './sheets.js';
+export { createOcr, createChecked, linesToText } from './ocr.js';
+export { addTextLayer, lineTurn, pageTurn } from './ocr-layer.js';
+export { prepared, toPgm, withoutLines } from './ocr-picture.js';
+export { letterHeight, unreadPrint, needsAnotherLook, withAnotherLook } from './ocr-check.js';

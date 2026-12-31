@@ -1,0 +1,228 @@
+.pdf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.pdf-bar.under {
+  margin-top: 12px;
+}
+.pdf-bar .sp {
+  flex: 1;
+}
+.pdf-bar .ck {
+  margin-right: 12px;
+}
+.pdf-bar input[type='number'] {
+  width: 4.6em;
+  padding: 6px 8px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.pdf-bar .btn[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+  font-weight: 600;
+}
+.pdf-hint {
+  color: var(--mute);
+  font-size: 0.88rem;
+  margin: 8px 0;
+}
+.pdf-find {
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.pg {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pg:focus-visible {
+  outline-offset: 1px;
+}
+.pg .cap {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 6px;
+}
+.pg .cap small {
+  color: var(--mute);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pg .grip {
+  touch-action: none;
+  cursor: grab;
+}
+.pg.can {
+  cursor: pointer;
+}
+.pg .tick {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line2);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.pg.sel .tick {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink);
+}
+.pg.out .pic {
+  opacity: 0.25;
+}
+.pg.out .cap {
+  text-decoration: line-through;
+}
+.pg .bar .ghost {
+  min-width: 32px;
+  min-height: 32px;
+  justify-content: center;
+}
+.pg .blank {
+  width: 76px;
+  height: 106px;
+  background: #fff;
+  border: 1px dashed var(--line2);
+}
+.pages.big {
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+}
+.pdf-ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.85;
+  transform: translate(-50%, -50%) rotate(2deg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.st-box.pic {
+  background: none;
+}
+.st-box > canvas,
+.st-box > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.st-box.ghosted {
+  border-color: transparent;
+  background: none;
+}
+.st-box.ghosted:hover,
+.st-box.ghosted.on {
+  border-color: #0f7a75;
+}
+.pdf-props {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin-top: 12px;
+}
+.pdf-props .f {
+  margin: 0;
+}
+.pdf-props .wide {
+  grid-column: 1/-1;
+}
+.pad {
+  width: 100%;
+  height: 190px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+  display: block;
+}
+.fld {
+  position: absolute;
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid #0f7a75;
+  background: rgba(214, 238, 234, 0.75);
+  color: #111;
+  font: inherit;
+  line-height: 1.15;
+  border-radius: 2px;
+  min-width: 0;
+}
+.fld:focus {
+  background: #fff;
+  z-index: 3;
+}
+.fld[type='checkbox'],
+.fld[type='radio'] {
+  accent-color: #0f5f5c;
+}
+.fld.need {
+  border-color: #b3261e;
+}
+.pdf-list {
+  display: grid;
+  gap: 12px;
+}
+.pdf-list .f {
+  margin: 0;
+}
+.pdf-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pdf-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+.pdf-rows .nm {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pdf-rows small {
+  color: var(--mute);
+  display: block;
+}
+.pdf-rows input[type='text'] {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
+}
+@media (max-width: 480px) {
+  .pages.big {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pdf-bar .btn {
+    padding: 7px 10px;
+  }
+}

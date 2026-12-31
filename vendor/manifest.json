@@ -1,0 +1,308 @@
+{
+  "pdfjs": {
+    "name": "pdf.js",
+    "version": "6.5.438",
+    "license": "Apache-2.0",
+    "url": "https://github.com/mozilla/pdf.js",
+    "file": "pdf/pdfjs.js"
+  },
+  "pdfjs-worker": {
+    "name": "pdf.js",
+    "version": "6.5.438",
+    "license": "Apache-2.0",
+    "url": "https://github.com/mozilla/pdf.js",
+    "file": "pdf/pdfjs-worker.js"
+  },
+  "pdfjs-wasm": {
+    "name": "pdf.js decoders",
+    "version": "6.5.438",
+    "license": "Apache-2.0, BSD-2-Clause (OpenJPEG), BSD-3-Clause (PDFium JBIG2), MIT (qcms), CC0-1.0 (colour profile)",
+    "url": "https://github.com/mozilla/pdf.js",
+    "file": "pdf/pdfjs-wasm.bin"
+  },
+  "pdfjs-fonts": {
+    "name": "Foxit fonts, from pdf.js",
+    "version": "6.5.438",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/mozilla/pdf.js",
+    "file": "pdf/pdfjs-fonts.bin"
+  },
+  "pdfjs-cmaps": {
+    "name": "Adobe character maps, from pdf.js",
+    "version": "6.5.438",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/mozilla/pdf.js",
+    "file": "pdf/pdfjs-cmaps.bin"
+  },
+  "pdf-engine": {
+    "name": "PDF engine, with a fork of pdf-lib",
+    "version": "@cantoo/pdf-lib 2.11.1, fflate 0.8.4",
+    "license": "MIT",
+    "url": "https://github.com/cantoo-scribe/pdf-lib",
+    "file": "pdf/engine.js"
+  },
+  "qpdf-wasm": {
+    "name": "qpdf",
+    "version": "12.2.0 (wrapper 0.3.1)",
+    "license": "Apache-2.0 (qpdf), ISC (wrapper)",
+    "url": "https://github.com/qpdf/qpdf",
+    "file": "pdf/qpdf.wasm"
+  },
+  "pdfium": {
+    "name": "PDFium loader",
+    "version": "2.15.1",
+    "license": "MIT",
+    "url": "https://github.com/embedpdf/embed-pdf-viewer",
+    "file": "pdf/pdfium.js"
+  },
+  "pdfium-wasm": {
+    "name": "PDFium",
+    "version": "2.15.1",
+    "license": "BSD-3-Clause and Apache-2.0",
+    "url": "https://pdfium.googlesource.com/pdfium",
+    "file": "pdf/pdfium.wasm"
+  },
+  "image-engine": {
+    "name": "Picture engine, with gifenc, fflate and the jSquash loaders",
+    "version": "gifenc 1.0.3, fflate 0.8.4",
+    "license": "MIT, Apache-2.0",
+    "url": "",
+    "file": "image/engine.js"
+  },
+  "mozjpeg-enc": {
+    "version": "1.6.0",
+    "url": "https://github.com/jamsinclair/jSquash",
+    "license": "IJG, BSD-3-Clause, zlib (MozJPEG); Apache-2.0 (build)",
+    "name": "MozJPEG, writing",
+    "file": "image/mozjpeg_enc.wasm"
+  },
+  "mozjpeg-dec": {
+    "version": "1.6.0",
+    "url": "https://github.com/jamsinclair/jSquash",
+    "license": "IJG, BSD-3-Clause, zlib (MozJPEG); Apache-2.0 (build)",
+    "name": "MozJPEG, reading",
+    "file": "image/mozjpeg_dec.wasm"
+  },
+  "webp-enc": {
+    "version": "1.5.0",
+    "url": "https://github.com/jamsinclair/jSquash",
+    "name": "libwebp",
+    "license": "BSD-3-Clause (libwebp); Apache-2.0 (build)",
+    "file": "image/webp_enc.wasm"
+  },
+  "oxipng": {
+    "version": "2.3.0",
+    "url": "https://github.com/jamsinclair/jSquash",
+    "name": "OxiPNG",
+    "license": "MIT (OxiPNG); Apache-2.0 (build)",
+    "file": "image/oxipng.wasm"
+  },
+  "libheif": {
+    "version": "1.23.7",
+    "license": "LGPL-3.0 (libheif, libde265), unmodified and replaceable",
+    "name": "libheif",
+    "url": "https://github.com/strukturag/libheif",
+    "file": "image/libheif.wasm"
+  },
+  "libheif-js": {
+    "version": "1.23.7",
+    "license": "LGPL-3.0 (libheif, libde265), unmodified and replaceable",
+    "name": "libheif loader",
+    "url": "https://github.com/catdad-experiments/libheif-js",
+    "file": "image/libheif.js"
+  },
+  "image-licences": {
+    "name": "Licences of the picture parts",
+    "version": "",
+    "license": "",
+    "url": "",
+    "file": "image/licences.txt"
+  },
+  "pdf-licences": {
+    "name": "Licences of the PDF parts",
+    "version": "",
+    "license": "",
+    "url": "",
+    "file": "pdf/licences.txt"
+  },
+  "office-engine": {
+    "name": "Document engine, with bidi-js, marked, DOMPurify and fflate",
+    "version": "bidi-js 1.1.0, marked 18.4.4, dompurify 3.5.2, fflate 0.8.4",
+    "license": "MIT; DOMPurify MPL-2.0 or Apache-2.0",
+    "url": "",
+    "file": "office/engine.js"
+  },
+  "harfbuzz": {
+    "version": "harfbuzzjs 1.6.4",
+    "license": "MIT",
+    "url": "https://github.com/harfbuzz/harfbuzzjs",
+    "name": "HarfBuzz, shaping text",
+    "file": "office/harfbuzz.wasm"
+  },
+  "harfbuzz-subset": {
+    "version": "harfbuzzjs 1.6.4",
+    "license": "MIT",
+    "url": "https://github.com/harfbuzz/harfbuzzjs",
+    "name": "HarfBuzz, reducing fonts",
+    "file": "office/harfbuzz-subset.wasm"
+  },
+  "fonts-arial": {
+    "name": "Arimo, stands in for Arial",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-arial.bin"
+  },
+  "fonts-calibri": {
+    "name": "Carlito, stands in for Calibri",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-calibri.bin"
+  },
+  "fonts-times": {
+    "name": "Tinos, stands in for Times New Roman",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-times.bin"
+  },
+  "fonts-courier": {
+    "name": "Cousine, stands in for Courier New",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-courier.bin"
+  },
+  "fonts-arabic": {
+    "name": "Noto Naskh Arabic",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-arabic.bin"
+  },
+  "fonts-nastaliq": {
+    "name": "Noto Nastaliq Urdu",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-nastaliq.bin"
+  },
+  "fonts-symbols": {
+    "name": "Noto Sans Symbols 2",
+    "version": "",
+    "license": "OFL-1.1",
+    "url": "https://github.com/google/fonts",
+    "file": "office/fonts-symbols.bin"
+  },
+  "sheetjs": {
+    "name": "SheetJS",
+    "version": "0.20.3",
+    "license": "Apache-2.0",
+    "url": "https://sheetjs.com",
+    "file": "office/sheetjs.js"
+  },
+  "docx": {
+    "name": "docx",
+    "version": "docx 9.16.2, jszip 3.10.2",
+    "license": "MIT",
+    "url": "https://github.com/dolanmiu/docx",
+    "file": "office/docx.js"
+  },
+  "pptxgenjs": {
+    "name": "PptxGenJS",
+    "version": "pptxgenjs 4.0.1, jszip 3.10.2",
+    "license": "MIT",
+    "url": "https://github.com/gitbrent/PptxGenJS",
+    "file": "office/pptxgenjs.js"
+  },
+  "tesseract": {
+    "version": "tesseract.js-core 7.0.0",
+    "name": "Tesseract loader",
+    "license": "Apache-2.0",
+    "url": "https://github.com/naptha/tesseract.js-core",
+    "file": "office/tesseract.js"
+  },
+  "tesseract-wasm": {
+    "version": "tesseract.js-core 7.0.0",
+    "name": "Tesseract, with Leptonica",
+    "license": "Apache-2.0, BSD-2-Clause",
+    "url": "https://github.com/tesseract-ocr/tesseract",
+    "file": "office/tesseract.wasm"
+  },
+  "ocr-eng": {
+    "name": "Text recognition for English",
+    "version": "tessdata_fast 4.1.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/tesseract-ocr/tessdata_fast",
+    "file": "office/ocr-eng.bin"
+  },
+  "ocr-ara": {
+    "name": "Text recognition for Arabic",
+    "version": "tessdata_fast 4.1.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/tesseract-ocr/tessdata_fast",
+    "file": "office/ocr-ara.bin"
+  },
+  "ocr-urd": {
+    "name": "Text recognition for Urdu",
+    "version": "tessdata_fast 4.1.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/tesseract-ocr/tessdata_fast",
+    "file": "office/ocr-urd.bin"
+  },
+  "office-licences": {
+    "name": "Licences of the document parts",
+    "version": "",
+    "license": "",
+    "url": "",
+    "file": "office/licences.txt"
+  },
+  "brotli": {
+    "name": "Brotli decoder",
+    "version": "1.2.0",
+    "license": "MIT",
+    "url": "https://github.com/google/brotli",
+    "file": "page/brotli-decode.js",
+    "inline": true
+  },
+  "lucide": {
+    "name": "Lucide icons",
+    "version": "1.95.0",
+    "license": "ISC, MIT",
+    "url": "https://github.com/lucide-icons/lucide",
+    "file": "page/icons.json",
+    "inline": true
+  },
+  "app-licences": {
+    "name": "Licences of the page itself",
+    "version": "",
+    "license": "",
+    "url": "",
+    "file": "page/licences.txt"
+  },
+  "nunito": {
+    "name": "Nunito, for headings",
+    "version": "fontsource 6.0.2",
+    "license": "OFL-1.1",
+    "url": "https://github.com/googlefonts/nunito",
+    "file": "page/nunito-900.woff2",
+    "inline": true
+  },
+  "barlow": {
+    "name": "Barlow Semi Condensed, for the slip on the start page",
+    "version": "fontsource 6.0.2",
+    "license": "OFL-1.1",
+    "url": "https://github.com/jpt/barlow",
+    "file": "page/barlow-semi-condensed-500.woff2",
+    "inline": true
+  },
+  "github": {
+    "name": "GitHub mark, from Octicons",
+    "version": "19.44.0",
+    "license": "MIT",
+    "url": "https://github.com/primer/octicons",
+    "file": "page/github.svg",
+    "inline": true
+  }
+}

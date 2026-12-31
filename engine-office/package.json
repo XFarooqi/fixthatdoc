@@ -1,0 +1,25 @@
+{
+  "name": "fixthatdoc-engine-office",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "bidi-js": "1.1.0",
+    "docx": "9.16.2",
+    "dompurify": "3.5.2",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "harfbuzzjs": "1.6.4",
+    "jszip": "3.10.2",
+    "marked": "18.4.4",
+    "pptxgenjs": "4.0.1",
+    "tesseract.js-core": "7.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "overrides": {
+    "image-size": "2.4.0"
+  }
+}

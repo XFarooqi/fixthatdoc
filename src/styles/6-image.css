@@ -1,0 +1,101 @@
+/* The picture tools (src/tools/image). */
+
+.im-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.im-bar .nm {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+.im-more {
+  margin-top: 8px;
+}
+.im-play {
+  min-width: 92px;
+}
+.im-cap {
+  color: var(--mute);
+  font-size: 0.92rem;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+  min-height: 1.5em;
+}
+
+/* The numbers of a box: left, top, width and height. */
+.im-num {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.im-num label {
+  font-size: 0.82rem;
+  color: var(--mute);
+}
+.im-num input {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* The properties of an object in the photo editor. */
+.im-props {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.im-props .f {
+  margin: 0;
+}
+.im-props .wide {
+  grid-column: 1/-1;
+}
+
+/* What a photo says about its owner. */
+.im-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.im-table th,
+.im-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.im-table th {
+  font-weight: 500;
+  color: var(--mute);
+  width: 38%;
+}
+
+/* A text or shape that is drawn on the picture itself, so its box is only an outline. */
+.st-box.im-free {
+  background: none;
+  border: 1.5px dashed #0f7a75;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 480px) {
+  .im-num {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

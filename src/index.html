@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Nothing in this page sends anything. The policy also makes the browser refuse network requests
+         and every script that the build did not write into the page. -->
+    <meta http-equiv="Content-Security-Policy" content="@policy" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Browsers look up the names in links in advance. The policy does not cover that. -->
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta
+      name="description"
+      content="60 tools for PDFs, pictures and Office files. Your files stay on your device."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>FixThatDoc: PDF, image and document tools</title>
+    <link rel="icon" href="@favicon" />
+    <style>
+      /* @styles */
+    </style>
+    <script>
+      /* @head */
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#/" aria-label="FixThatDoc home"
+        ><!-- @mark --><b>FixThat<i>Doc</i></b></a
+      >
+      <label class="search"
+        ><span class="sr">Search tools</span
+        ><input
+          id="q"
+          type="search"
+          placeholder="Search tools"
+          autocomplete="off"
+          spellcheck="false"
+      /></label>
+      <button
+        id="theme"
+        class="ghost"
+        type="button"
+        aria-label="Switch light or dark theme"
+      ></button>
+      <a
+        id="github"
+        class="ghost"
+        href="https://github.com/XFarooqi/fixthatdoc"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="FixThatDoc on GitHub, opens in a new tab"
+        ><!-- @github --></a
+      >
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript>
+        <h1>This preview cannot run the tools</h1>
+        <p>
+          You are looking at a preview that has JavaScript turned off. This is what the iPhone and
+          iPad Files app, Mail and most chat apps show.
+        </p>
+        <p>
+          <b>On a computer:</b> save this file, then open it in Chrome, Edge, Safari or Firefox.
+        </p>
+        <p><b>On Android:</b> save this file, then open it with Chrome.</p>
+        <p>
+          <b>On iPhone or iPad:</b> Safari cannot open saved web pages. Use the
+          <a href="https://xfarooqi.github.io/fixthatdoc/">web version</a> or a computer.
+        </p>
+      </noscript>
+      <div class="loading">
+        <p class="lead">Loading…</p>
+        <p class="late">
+          Still loading? Your browser may be too old for this page. Use a current Chrome, Edge,
+          Safari or Firefox.
+        </p>
+      </div>
+    </main>
+    <footer class="foot">
+      Files are processed inside this page and never uploaded. It works without internet.
+      <button type="button" class="link" id="about">Licences and limits</button>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script>
+      /* @decoder */
+    </script>
+    <script>
+      /* @app */
+    </script>
+    <!-- Last, so that the page is drawn before the browser has read them. -->
+    <!-- @libraries -->
+    <template id="complete"></template>
+  </body>
+</html>

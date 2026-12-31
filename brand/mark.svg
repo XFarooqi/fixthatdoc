@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>FixThatDoc</title>
+  <mask id="gap">
+    <path d="M0 0h64v64H0z" fill="#fff" />
+    <path transform="translate(28.5 36.5) rotate(-45)" stroke="#000" stroke-width="5" stroke-linejoin="round" d="M-7.27 -13.12A15 15 0 0 0 -4.9 14.18V30a4.9 4.9 0 0 0 9.8 0V14.18A15 15 0 0 0 7.27 -13.12V-0.2L0 4L-7.27 -0.2z" />
+  </mask>
+  <g mask="url(#gap)">
+    <path class="page" fill="#0f5f5c" d="M18 2h19l17 17v35a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V10a8 8 0 0 1 8-8z" />
+    <path class="fold" fill="#8fd0c8" d="M37 2l17 17H42a5 5 0 0 1-5-5z" />
+  </g>
+  <g transform="translate(28.5 36.5) rotate(-45)">
+    <path class="tool" fill="#ffb01f" d="M-7.27 -13.12A15 15 0 0 0 -4.9 14.18V30a4.9 4.9 0 0 0 9.8 0V14.18A15 15 0 0 0 7.27 -13.12V-0.2L0 4L-7.27 -0.2z" />
+    <path class="nut" fill="#c9ebe7" fill-rule="evenodd" d="M0 -11.1L5.8 -7.75V-1.05L0 2.3L-5.8 -1.05V-7.75zM0 -7.1a2.7 2.7 0 0 0 0 5.4a2.7 2.7 0 0 0 0-5.4z" />
+  </g>
+</svg>

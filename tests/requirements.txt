@@ -1,0 +1,11 @@
+# Makes and checks the sample files of the browser tests. See CONTRIBUTING.md.
+fonttools==4.69.1
+numpy==2.5.5
+openpyxl==3.1.5
+pikepdf==10.18.5
+pillow==13.0.0
+pillow_heif==1.9.0
+pymupdf==2.3
+python-docx==1.2.0
+python-pptx==1.0.2
+reportlab==5.2.0
