@@ -44,12 +44,14 @@ async function readFrames(files, options, ctx, side = options.side) {
     }
   }
   if (frames.length < 2) throw new DC.UserError('An animation needs at least two pictures.');
-  if (isEnlarged) ctx.note('Some pictures are much smaller than the first one and were enlarged.');
+  if (isEnlarged)
+    ctx.note('Some pictures are much smaller than the first one and were enlarged.', 'fact');
   return frames;
 }
 
 /** The frames in the order and with the times that the user has chosen. */
-function timed(frames, { ms, retime, bounce }) {
+function timed(frames, { seconds, retime, bounce }) {
+  const ms = Math.round(seconds * 1000);
   const forwards = frames.map(frame => ({
     ...frame,
     delay: retime ? ms : (frame.delay ?? ms),
@@ -190,23 +192,25 @@ DC.tool({
   max: 400,
   order: true,
   sortNames: true,
-  action: 'Make animation',
+  action: 'Create animation',
   options: [
     {
-      id: 'ms',
+      id: 'seconds',
       type: 'number',
-      label: 'Time per picture in milliseconds',
-      def: 500,
-      min: 20,
-      max: 60000,
-      step: 10,
-      help: '1000 is one second.',
+      label: 'Seconds per picture',
+      def: 0.5,
+      min: 0.02,
+      max: 60,
+      step: 0.01,
     },
     {
       id: 'retime',
       type: 'check',
-      label: 'Use this time for pictures that already move',
+      label: 'Change the speed of moving pictures too',
       def: true,
+      // A single file has to be an animation, also as a PNG. With several, nearly every PNG is a still picture.
+      show: (_, files) =>
+        files.length === 1 || files.some(({ kind }) => ['gif', 'webp'].includes(kind)),
     },
     {
       id: 'side',
@@ -226,16 +230,24 @@ DC.tool({
         ['pad', 'Show all, add a border'],
         ['cover', 'Fill, cut the overflow'],
       ],
+      show: (_, files) => files.length > 1,
     },
     {
       id: 'bg',
       type: 'color',
       label: 'Border colour',
       def: '#ffffff',
-      show: options => options.fit === 'pad',
+      more: true,
+      show: ({ fit }, files) => files.length > 1 && fit === 'pad',
     },
     { id: 'loop', type: 'check', label: 'Repeat forever', def: true },
-    { id: 'bounce', type: 'check', label: 'Play forwards, then backwards', def: false },
+    {
+      id: 'bounce',
+      type: 'check',
+      label: 'Play forwards, then backwards',
+      def: false,
+      more: true,
+    },
     {
       id: 'format',
       type: 'seg',
@@ -245,7 +257,7 @@ DC.tool({
         ['gif', 'GIF'],
         ['webp', 'WebP'],
       ],
-      help: 'WebP is smaller and keeps all colours. GIF opens everywhere but has 256 colours per frame.',
+      help: 'GIF opens everywhere. WebP is smaller and keeps all colours.',
     },
   ],
   view,

@@ -53,10 +53,10 @@ const FOUR = ['photo.jpg', 'portrait.jpg', 'small.png', 'gps.jpg'];
 animate('four pictures', FOUR, {});
 animate('four pictures as a WebP', FOUR, {
   ...{ format: 'webp', fit: 'cover' },
-  ...{ side: 400, ms: 250, loop: false },
+  ...{ side: 400, seconds: 0.25, loop: false },
 });
 animate('forwards and back', FOUR.slice(0, 3), { bounce: true, side: 200, loop: false });
-animate('faster GIF', 'ball.gif', { ms: 40, side: 240 });
+animate('faster GIF', 'ball.gif', { seconds: 0.04, side: 240 });
 animate('GIF keeps its times', 'ball.gif', { retime: false, side: 240 });
 animate('pages of a TIFF', 'pages.tif', { side: 300 });
 animate('only one picture', 'photo.jpg', {}, { error: /at least two/ });

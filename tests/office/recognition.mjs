@@ -53,7 +53,7 @@ suite(check => {
     await finished(page);
     const first = await savedText(page);
     assert.match(first, /Service agreement/);
-    await page.getByLabel('Put the text of all files into one file').click();
+    for (const format of ['Word', 'TXT']) await page.getByRole('radio', { name: format }).check();
     await start(page);
     await finished(page);
     assert.equal(await savedText(page), first);

@@ -398,6 +398,45 @@ suite(check => {
     await names.waitFor();
   });
 
+  check('converting asks only what the files need', async ({ page }) => {
+    const photo = await page.evaluate(async () => {
+      const data = new Uint8ClampedArray(64 * 48 * 4).fill(255);
+      return [...(await DC.img.job('codecs.jpeg', [{ data, width: 64, height: 48 }, {}]))];
+    });
+    await open(page, 'convert-image');
+    await add(page, file('photo.jpg', Buffer.from(photo)));
+    const background = page.getByText('Colour behind transparent areas');
+    const width = page.getByLabel('Width in pixels, for SVG files');
+    await page.getByLabel('Convert to').waitFor();
+    assert.deepEqual([await background.isVisible(), await width.isVisible()], [false, false]);
+    await add(page, A);
+    await background.waitFor();
+    assert.equal(await width.isVisible(), false);
+    const drawing = '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"></svg>';
+    await add(page, file('a.svg', Buffer.from(drawing)));
+    await width.waitFor();
+  });
+
+  check('an animation takes seconds, and asks about movement only if there is any', async test => {
+    const { page } = test;
+    await open(page, 'gif-maker');
+    await add(page, A, B);
+    await page.getByText('2 frames, 1.0 seconds').waitFor();
+    await page.getByLabel('Seconds per picture').fill('0.25');
+    await page.getByText('2 frames, 0.5 seconds').waitFor();
+    const speed = page.getByLabel('Change the speed of moving pictures too');
+    assert.equal(await speed.isVisible(), false);
+    await run(page);
+    await page.locator('.res').getByText('2 frames, 0.5 seconds').waitFor();
+    const [{ name, buffer }] = await page.evaluate(async () => {
+      const { files } = DC.currentPage();
+      const [{ name: title, blob }] = await DC.run('gif-maker', files, {}, DC.makeCtx());
+      return [{ name: title, buffer: [...new Uint8Array(await blob.arrayBuffer())] }];
+    });
+    await add(page, file(name, Buffer.from(buffer)));
+    await speed.waitFor();
+  });
+
   check('the caption follows the size that a form asks for', async ({ page }) => {
     await open(page, 'target-image');
     await add(page, A);

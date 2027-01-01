@@ -36,8 +36,8 @@ DC.tool({
   icon: 'text-search',
   desc: 'Read the text in photos, screenshots and scans',
   keywords: 'ocr pdf recognise recognize extract copy photo screenshot arabic urdu',
-  action: 'Read the text',
-  long: 'Reads printed text in pictures and scanned PDF pages and saves it as text. It works on this device. Handwriting is not supported.',
+  action: 'Get text',
+  long: 'For printed text in pictures and scanned PDF files. Handwriting is not supported.',
   accept: ['image', 'pdf'],
   options: [
     ...O.ocrOptions,
@@ -51,7 +51,13 @@ DC.tool({
         ['docx', 'Word'],
       ],
     },
-    { id: 'join', type: 'check', label: 'Put the text of all files into one file', def: false },
+    {
+      id: 'join',
+      type: 'check',
+      label: 'Put the text of all files into one file',
+      def: false,
+      show: (_, files) => files.length > 1,
+    },
   ],
   view: O.languagePicker,
   async run(files, options, ctx) {

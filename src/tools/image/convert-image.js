@@ -4,6 +4,7 @@ const DC = window.DC;
 const I = (DC.img ||= {});
 
 const KEEPS_FEW_COLORS = ['gif', 'svg', 'ico']; // sources that rarely lose something as a GIF
+const NEVER_CLEAR = ['jpeg', 'heic']; // sources without transparent areas. A rare HEIC that has some is named in a note.
 
 /** The result for a file that already has the wanted type. */
 async function unchanged(file, ctx) {
@@ -35,7 +36,7 @@ async function convert(file, options, ctx) {
   const opened = await openSource(file, options, ctx);
   ctx.progress(0.5, 'saving');
   if (to === 'gif' && !KEEPS_FEW_COLORS.includes(file.kind))
-    ctx.note('GIF holds at most 256 colours per frame, so photos lose colour detail.');
+    ctx.note('GIF holds at most 256 colours per frame, so photos lose colour detail.', 'fact');
   const save = {
     format: to,
     quality,
@@ -114,25 +115,27 @@ DC.tool({
       type: 'color',
       label: 'Colour behind transparent areas',
       def: '#ffffff',
-      show: options => options.to === 'jpeg',
+      show: ({ to }, files) =>
+        to === 'jpeg' && files.some(({ kind }) => !NEVER_CLEAR.includes(kind)),
     },
     {
       id: 'svg',
       type: 'number',
-      label: 'Width for SVG files in pixels',
+      label: 'Width in pixels, for SVG files',
       def: null,
       min: 1,
       max: 16000,
       step: 1,
       optional: true,
-      help: 'Only for SVG. Empty keeps the size written in the file.',
+      show: (_, files) => files.some(({ kind }) => kind === 'svg'),
+      help: 'Leave empty to keep the size written in the file.',
     },
     {
       id: 'one',
       type: 'check',
       label: 'Put all pictures into one TIFF, one per page',
       def: false,
-      show: options => options.to === 'tiff',
+      show: ({ to }, files) => to === 'tiff' && files.length > 1,
     },
   ],
   run(files, options, ctx) {

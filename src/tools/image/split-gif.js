@@ -38,7 +38,7 @@ async function splitAnimation([file], options, ctx) {
     results.push({
       name: `${file.stem}-${number}.${DC.ext(format)}`,
       blob: DC.blob(bytes, format),
-      note: `shown for ${delay} ms`,
+      note: `shown for ${delay / 1000} seconds`,
     });
     await ctx.tick();
   }
@@ -58,7 +58,7 @@ async function view(host, files, api) {
   const count = pics.length;
   const chosen = new Set();
   const without = index => [...chosen].filter(other => other !== index);
-  let isOwnChoice = false; // the user has chosen single frames, so "Take every" does not count
+  let isOwnChoice = false; // the user has chosen single frames, so "Frames to save" does not count
   const caption = I.caption();
   const cards = pics.slice(0, MOST_SHOWN).map((frame, index) =>
     el(
@@ -70,7 +70,7 @@ async function view(host, files, api) {
         onclick: () => choose(chosen.has(index) ? without(index) : [...chosen, index]),
       },
       el('span', { class: 'pic' }, thumbnailOf(frame)),
-      el('span', {}, `${index + 1} (${frame.delay} ms)`),
+      el('span', {}, `Frame ${index + 1}`),
     ),
   );
   const mark = frames => {
@@ -115,7 +115,7 @@ DC.tool({
   keywords: 'extract frames animation to png jpg images',
   accept: ['gif', 'webp', 'png'],
   max: 1,
-  action: 'Save frames',
+  action: 'Get frames',
   options: [
     {
       id: 'format',
@@ -129,13 +129,20 @@ DC.tool({
     },
     {
       id: 'step',
-      type: 'number',
-      label: 'Take every',
+      type: 'select',
+      label: 'Frames to save',
       def: 1,
-      min: 1,
-      max: 100,
-      step: 1,
-      help: '1 saves all frames, 2 every second one.',
+      choices: [
+        [1, 'Every frame'],
+        [2, 'Every 2nd frame'],
+        [3, 'Every 3rd frame'],
+        [4, 'Every 4th frame'],
+        [5, 'Every 5th frame'],
+        [10, 'Every 10th frame'],
+        [20, 'Every 20th frame'],
+        [50, 'Every 50th frame'],
+      ],
+      help: 'Or click single frames.',
     },
   ],
   view,
