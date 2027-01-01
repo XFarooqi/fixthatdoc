@@ -69,5 +69,5 @@ O.noteHeads = (ctx, file, { heads, numbers }, many) => {
     heads && 'Page headers and footers are in the result only once, at the start and at the end.',
     numbers && 'Page numbers were left out.',
   ].filter(Boolean);
-  if (sentences.length) O.note(ctx, file, sentences.join(' '), many);
+  if (sentences.length) O.note(ctx, file, sentences.join(' '), many, 'fact');
 };

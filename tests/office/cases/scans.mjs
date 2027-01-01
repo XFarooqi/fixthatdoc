@@ -15,7 +15,7 @@ const text = (name, file, options, expected) => ({
 });
 
 const MISSING_WORDS = /could not be read and are missing/;
-const UNSURE = /Not sure about/;
+const UNSURE = /may have been read wrongly/;
 const LYING = /lying on the side or upside down/;
 
 const readWell = { never: [MISSING_WORDS, LYING] };

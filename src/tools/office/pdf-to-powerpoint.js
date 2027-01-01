@@ -12,8 +12,9 @@ async function convert(file, options, ctx, many) {
   const bytes = await O.guard(file, async () =>
     engine.toPptx(await O.pptx(), model, { toPng: O.toPng }),
   );
-  const note = text => O.note(ctx, file, text, many);
-  O.notes(ctx, file, model.warnings, { to: 'pptx', backdrop: true, many }, ['scantext']);
+  const note = text => O.note(ctx, file, text, many, 'fact');
+  const saidBelow = ['scantext', 'vector'];
+  O.notes(ctx, file, model.warnings, { to: 'pptx', backdrop: true, many }, saidBelow);
   O.noteScans(ctx, file, model, 'slide', many);
   if (new Set(model.pages.map(sizeOf)).size > 1)
     note(
@@ -22,7 +23,7 @@ async function convert(file, options, ctx, many) {
   const scans = model.pages.filter(({ isReadScan }) => isReadScan).length; // their pictures are on slides of their own
   if (scans < model.count)
     note(
-      'Pictures, lines and charts are one background picture on each slide. Only the text can be edited.',
+      'Only the text can be edited. Pictures, lines and charts are one background picture on each slide.',
     );
   return O.out(file.stem + '.pptx', bytes, 'pptx', DC.plural(model.count + scans, 'slide'));
 }
@@ -33,7 +34,7 @@ DC.tool({
   icon: 'presentation',
   desc: 'Turn PDF pages into slides with editable text',
   keywords: 'pptx ppt slides deck convert',
-  long: 'Makes one slide per page. The text becomes editable text boxes. Pictures, charts and lines become one background picture behind them.',
+  long: 'Every page becomes a slide with text that you can edit, over a picture of everything else.',
   action: 'Convert to PowerPoint',
   accept: ['pdf'],
   options: [DC.pagesOption],

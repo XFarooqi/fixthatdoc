@@ -21,7 +21,7 @@ DC.tool({
   icon: 'file-text',
   desc: 'Turn a PDF into an editable DOCX file',
   keywords: 'docx doc convert edit arabic urdu',
-  long: 'Rebuilds paragraphs, headings, lists, tables and pictures as an editable Word file. A PDF does not store its layout as paragraphs, so check the result against the original.',
+  long: 'A PDF does not store paragraphs and tables, so they are rebuilt from the page. Check the result against the original.',
   action: 'Convert to Word',
   accept: ['pdf'],
   options: [

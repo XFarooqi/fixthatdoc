@@ -10,7 +10,7 @@ P.tool({
   desc: 'Save pages as JPG, PNG or WebP',
   keywords: 'pdf to jpg jpeg png webp picture convert export screenshot',
   accept: ['pdf'],
-  action: 'Make pictures',
+  action: 'Convert to image',
   options: [
     {
       id: 'format',
@@ -63,7 +63,7 @@ P.tool({
           c.progress(out.length / l.length, `Page ${i + 1}`);
           const cv = await P.canvas(doc, i, { dpi, signal: c.signal });
           if (cv.dpi < dpi * 0.98) low = low ? Math.min(low, cv.dpi) : cv.dpi;
-          const size = `${cv.width} x ${cv.height}`;
+          const size = `${cv.width} x ${cv.height} pixels`;
           out.push({
             name: `${f.stem}-${String(i + 1).padStart(w, '0')}.${DC.ext(kind)}`,
             blob: await P.encodePage(cv, kind, Number(o.quality) || 88, Math.round(cv.dpi)),

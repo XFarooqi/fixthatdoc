@@ -7,8 +7,11 @@ const LISTED = 12; // longer lists go into a file
 
 const isNumber = word => /[\d\u0660-\u0669\u06f0-\u06f9]/.test(word.text);
 
-const written = ({ text, doubt }) =>
-  doubt.was ? text + ' (first read as ' + doubt.was + ')' : text;
+/** '5th (page 1, first read as Sth)' */
+function written({ text, doubt }, page = '') {
+  const facts = [page, doubt.was && 'first read as ' + doubt.was].filter(Boolean);
+  return facts.length ? `${text} (${facts.join(', ')})` : text;
+}
 
 const shortened = items =>
   items.slice(0, LISTED).join('; ') +
@@ -41,10 +44,10 @@ O.noTextIn = file =>
  */
 O.ocrNotes = (ctx, file, options, pages, many) => {
   ctx.seen?.(file.name, pages); // for the tests
-  const say = text => O.note(ctx, file, text, many);
+  const say = (text, kind) => O.note(ctx, file, text, many, kind);
   const isSingle = pages.length === 1;
   const names = list => DC.pdf.pageText(list.map(page => page.no - 1));
-  const on = page => (isSingle ? '' : 'page ' + page.no + ': ');
+  const on = page => (isSingle ? '' : 'page ' + page.no);
   const isUrdu = /urd/.test(options.lang);
   const read = pages.filter(page => page.words.length);
   const empty = pages.filter(page => !page.words.length);
@@ -69,7 +72,13 @@ O.ocrNotes = (ctx, file, options, pages, many) => {
     say(
       'Some letters or numbers could not be read and are missing in the result: ' +
         shortened(
-          gaps.map(page => on(page) + placeOf(page.unread) + ' (about ' + page.unread.length + ')'),
+          gaps.map(
+            page =>
+              [on(page), placeOf(page.unread)].filter(Boolean).join(', ') +
+              ' (about ' +
+              page.unread.length +
+              ')',
+          ),
         ) +
         '. Compare ' +
         (gaps.length === 1 ? 'this part' : 'these parts') +
@@ -79,24 +88,22 @@ O.ocrNotes = (ctx, file, options, pages, many) => {
   const doubtful = read.flatMap(page =>
     page.words.filter(word => word.doubt).map(word => ({ ...word, page })),
   );
-  const listed = words => shortened(words.map(word => on(word.page) + written(word)));
+  const listed = words => shortened(words.map(word => written(word, on(word.page))));
   const numbers = doubtful.filter(word => isNumber(word) && word.doubt.why !== 'arabic-digits');
   const arabicDigits = doubtful.filter(word => word.doubt.why === 'arabic-digits');
   // On a poor page nearly every word would be in the list.
   const words = doubtful.filter(word => !isNumber(word) && !poor.includes(word.page));
   if (numbers.length)
     say(
-      'Not sure about ' +
-        (numbers.length === 1 ? 'this number' : 'these numbers') +
-        ', compare with the scan: ' +
+      (numbers.length === 1 ? 'This number' : 'These numbers') +
+        ' may have been read wrongly. Compare with the scan: ' +
         listed(numbers) +
         '.',
     );
   if (words.length)
     say(
-      'Not sure about ' +
-        (words.length === 1 ? 'this word' : 'these words') +
-        ': ' +
+      (words.length === 1 ? 'This word' : 'These words') +
+        ' may have been read wrongly: ' +
         listed(words) +
         '.',
     );
@@ -109,7 +116,7 @@ O.ocrNotes = (ctx, file, options, pages, many) => {
         '.',
     );
   if (doubtful.length && options.hasText)
-    say('Doubtful words and numbers are marked with [?] in the text.');
+    say('Doubtful words and numbers are marked with [?] in the text.', 'fact');
   if (read.some(page => page.words.some(isNumber)))
     say(
       'Compare all amounts, ID numbers and dates with the scan before you use them. A wrong digit can look right.',
@@ -122,6 +129,7 @@ O.ocrNotes = (ctx, file, options, pages, many) => {
         (lying.length === 1 ? ' was' : ' were') +
         ' lying on the side or upside down. The text was read in the right direction' +
         (options.upright ? ', and the result shows the page upright.' : '.'),
+      'fact',
     );
 
   const toCheck = [...numbers, ...arabicDigits];

@@ -5,9 +5,8 @@ const O = (DC.office ||= {});
 const el = DC.el;
 
 const NASTALIQ =
-  'Urdu in Nastaliq letters, the sloping style of most Urdu books and newspapers, cannot be read reliably: even on a clean test page about 1 in 5 letters was wrong, so most words were wrong. Only Urdu in straight Naskh letters works.';
-const DIGITS =
-  'Numbers are the weak point of text recognition. Numbers in Arabic digits (٠١٢٣٤) are mostly read wrongly.';
+  'Only Urdu in straight Naskh letters can be read. Nastaliq, the sloping style of most Urdu books and newspapers, comes out mostly wrong.';
+const DIGITS = 'Numbers in Arabic digits (٠١٢٣٤) are mostly read wrongly.';
 const ADVICE =
   'Choose a Tesseract language file (.traineddata). The project tessdata_fast on GitHub has more than 100 languages.';
 

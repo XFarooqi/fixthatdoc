@@ -24,7 +24,7 @@ DC.tool({
   icon: 'text',
   desc: 'Get the text of a PDF as TXT, Markdown or HTML',
   keywords: 'txt md markdown html extract copy words',
-  action: 'Get the text',
+  action: 'Convert to text',
   accept: ['pdf'],
   options: [
     {
@@ -37,7 +37,7 @@ DC.tool({
         ['md', 'Markdown'],
         ['html', 'HTML'],
       ],
-      help: 'Markdown and HTML keep headings, lists, tables and pictures. TXT is only the words.',
+      help: 'Markdown and HTML keep headings, lists, tables and pictures.',
     },
     DC.pagesOption,
   ],

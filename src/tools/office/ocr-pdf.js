@@ -29,7 +29,7 @@ async function pagesToRead(view, file, options, ctx, many) {
     );
   if (finished.length) {
     const stay = finished.length === 1 ? 'was left as it is' : 'were left as they are';
-    O.note(ctx, file, `${DC.pdf.pageText(finished)} already had text and ${stay}.`, many);
+    O.note(ctx, file, `${DC.pdf.pageText(finished)} already had text and ${stay}.`, many, 'fact');
   }
   return chosen.filter(index => !finished.includes(index));
 }
@@ -137,17 +137,16 @@ DC.tool({
   icon: 'scan-text',
   desc: 'Make scanned PDFs and photos searchable',
   keywords: 'ocr scan searchable recognise recognize text arabic urdu copy',
-  action: 'Make searchable',
-  long: 'Reads scanned pages and puts the text invisibly behind them, so you can search and copy it. The page pictures are not touched. It works on this device and reads printed text, not handwriting.',
+  action: 'Create searchable PDF',
+  long: 'Puts the recognised text invisibly behind the scanned pages, so that you can search and copy it. Reads printed text, not handwriting.',
   accept: ['pdf', 'image'],
   options: [
     ...O.ocrOptions,
     {
       id: 'upright',
       type: 'check',
-      label: 'Turn pages upright that lie on their side',
+      label: 'Turn sideways pages upright',
       def: true,
-      help: 'Also pages that are upside down. The pictures stay as they are, only the way they are shown changes.',
     },
     { id: 'txt', type: 'check', label: 'Also save the text as TXT', def: false },
   ],

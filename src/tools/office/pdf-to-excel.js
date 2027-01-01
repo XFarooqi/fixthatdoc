@@ -8,7 +8,7 @@ function notesOn({ tables, text }, mode) {
   if (!tables) return ['No table was found. The sheet holds the text, one paragraph per row.'];
   const leftOut = mode !== 'all' && text;
   return [
-    leftOut && 'Text outside the tables was left out. Choose Tables and text to include it.',
+    leftOut && 'Text outside the tables was left out. Choose "Tables and text" to include it.',
     'Compare the totals and the number of rows with the PDF. Tables without lines are found by their spacing.',
   ].filter(Boolean);
 }
@@ -34,7 +34,7 @@ DC.tool({
   icon: 'table',
   desc: 'Pull the tables of a PDF into an XLSX file',
   keywords: 'xlsx xls table spreadsheet extract data',
-  long: 'Finds the tables in a PDF and puts each one on its own sheet, with numbers as numbers. Long numbers such as IDs stay text, so no digit is lost.',
+  long: 'Every table gets its own sheet. Long numbers such as IDs stay text, so no digit is lost.',
   action: 'Convert to Excel',
   accept: ['pdf'],
   options: [

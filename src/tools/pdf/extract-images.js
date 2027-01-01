@@ -11,8 +11,8 @@ P.tool({
   desc: 'Pull the original pictures out of a PDF',
   keywords: 'get photos pictures save embedded',
   accept: ['pdf'],
-  action: 'Extract',
-  long: 'JPG pictures come out in their original quality, without being saved again. Other kinds are saved as PNG. Drawings made of lines and text are not pictures; use PDF to image for those.',
+  action: 'Extract images',
+  long: 'JPG pictures come out in their original quality. Drawings made of lines and text are not pictures, use PDF to image for those.',
   options: [
     {
       id: 'min',
@@ -45,6 +45,7 @@ P.tool({
           `${who + DC.plural(r.small, 'picture')} smaller than ${o.min} pixels ${
             r.small === 1 ? 'was' : 'were'
           } left out.`,
+          'fact',
         );
       if (!r.list.length) {
         if (files.length > 1) {
@@ -66,10 +67,9 @@ P.tool({
           const name = `${f.stem}-p${String(p.page + 1).padStart(w, '0')}-${k}`;
           let blob;
           let kind = 'jpeg';
-          let note = `${p.w} x ${p.h}`;
+          let note = `${p.w} x ${p.h} pixels`;
           if (p.jpeg) {
             blob = DC.blob(p.jpeg, 'jpeg');
-            note += ', original';
           } else {
             const cv = await P.canvas(doc, p.sheet, {
               dpi: 72,
@@ -78,7 +78,7 @@ P.tool({
               signal: c.signal,
             });
             if (cv.width < p.w * 0.98) {
-              note = `${cv.width} x ${cv.height}`;
+              note = `${cv.width} x ${cv.height} pixels`;
               ctx.note(`A very large picture was made smaller to fit this device: ${name}.`);
             }
             kind = p.photo ? 'jpeg' : 'png';
