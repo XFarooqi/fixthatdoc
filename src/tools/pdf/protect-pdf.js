@@ -18,7 +18,7 @@ P.tool({
       type: 'password',
       label: 'Password to open',
       def: '',
-      help: 'Needed every time the file is opened. Leave empty to set limits only.',
+      help: 'Leave it empty to set limits only.',
     },
     {
       id: 'again',
@@ -61,7 +61,7 @@ P.tool({
       label: 'Owner password',
       def: '',
       show: o => o.limits,
-      help: 'Lifts the limits. Without one, a random password that nobody knows is used.',
+      help: 'Lifts the limits. If you leave it empty, nobody can lift them with a password.',
     },
   ],
   async run(files, o, ctx) {
@@ -83,7 +83,7 @@ P.tool({
       );
     if (o.password)
       ctx.note(
-        'Keep the password safe. Nobody can open the file or recover the password without it.',
+        'Keep the password safe. Without it nobody can open the file, and it cannot be recovered.',
       );
     const opts = {
       userPassword: o.password || '',

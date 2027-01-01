@@ -12,7 +12,7 @@ P.tool({
   keywords: 'decrypt remove password open restrictions',
   accept: ['pdf'],
   action: 'Unlock',
-  long: 'You need the password if the file asks for one when opened. This tool does not guess passwords. Unlock only files you have the right to change.',
+  long: 'If the file asks for a password when you open it, you need that password here, too. Unlock only files you have the right to change.',
   options: [
     {
       id: 'password',

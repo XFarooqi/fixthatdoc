@@ -69,10 +69,11 @@ function tellAbout(report, { words }, ctx) {
     ctx.note(
       `The same text is still in places you did not mark: ${listed(places(visible), 6, '; ')}.`,
     );
-  if (cleaned.length) ctx.note(`The same text was also removed from: ${partNames(cleaned)}.`);
+  if (cleaned.length)
+    ctx.note(`The same text was also removed from: ${partNames(cleaned)}.`, 'fact');
   tellAboutEchoes(report.echoes, ctx);
   if (report.hadProperties)
-    ctx.note("The document's title, author and other properties were removed as well.");
+    ctx.note("The document's title, author and other properties were removed as well.", 'fact');
   if (report.signatures)
     ctx.note(
       'The digital signatures were removed, because they are no longer valid after a change. The document has to be signed again.',
@@ -99,7 +100,10 @@ function tellAbout(report, { words }, ctx) {
   for (const why of unique(fonts.map(font => font.why)))
     ctx.note(fontNote(unique(fonts.filter(font => font.why === why).map(({ font }) => font)), why));
   if (safest)
-    ctx.note('Marked pages are now pictures. Their text can no longer be selected or searched.');
+    ctx.note(
+      'Marked pages are now pictures. Their text can no longer be selected or searched.',
+      'fact',
+    );
   else if (asPicture.length)
     ctx.note(
       `${

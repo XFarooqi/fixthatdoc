@@ -6,6 +6,15 @@ DC.clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 DC.plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's');
 
+/** (2026, 8, 14, '17:22') -> '14 August 2026, 17:22'. Without a month it is only the year, '' if there is no such day. */
+DC.dateText = (year, month, day, time) => {
+  if (!month) return String(year);
+  const date = new Date(Date.UTC(year, month - 1, day || 1));
+  if (date.getUTCMonth() !== month - 1) return '';
+  const style = { month: 'long', year: 'numeric', timeZone: 'UTC', ...(day && { day: 'numeric' }) };
+  return new Intl.DateTimeFormat('en-GB', style).format(date) + (time ? `, ${time}` : '');
+};
+
 DC.size = bytes => {
   if (bytes < 1024) return bytes + ' B';
   const units = [

@@ -6,8 +6,7 @@ const P = (DC.pdf ||= {});
 const E = (DC.pdfEdit ||= {});
 
 const HINT = {
-  select:
-    'Tap something you added to move it, resize it or change how it looks. Pick a tool above to add more.',
+  select: 'Pick a tool above to add something. Tap what you added to move or change it.',
   text: 'Tap the page where the text should start, or drag to set the width.',
   cover: 'Tap a line of text on the page to retype it, or drag over the part to replace.',
   highlight: 'Drag over the words to mark.',
@@ -20,7 +19,7 @@ const HINT = {
 };
 
 const HIDES =
-  'Retyping covers the old text, it does not remove it. The old words are still inside the file and can be copied out. Use Redact PDF to remove them for good.';
+  'The old words are only covered. They are still in the file and can be copied out. Use Redact PDF to remove them for good.';
 
 const ALIGN = [
   ['left', 'Left'],
@@ -125,7 +124,7 @@ E.ItemPanel = class {
     this.problem.replaceChildren();
     this.hint.textContent = HINT[type] || HINT.select;
     if (!FORMS[type]) {
-      this.node.replaceChildren(el('h2', {}, 'What you can do'), this.hint);
+      this.node.replaceChildren(this.hint);
       return;
     }
     const form = this.form(item, type);

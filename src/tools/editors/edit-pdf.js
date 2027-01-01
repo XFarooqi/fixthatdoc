@@ -276,8 +276,8 @@ P.tool({
     'add write type annotate draw highlight change text whiteout correct arrow shape comment',
   accept: ['pdf'],
   max: 1,
-  action: 'Save edited PDF',
-  long: 'Add text, pictures, shapes and marks to any page, or cover a line and type it again. The original page stays as it is underneath.',
+  action: 'Create edited PDF',
+  long: 'Add text, pictures, shapes and marks to any page, or cover a line and type it again.',
   options: [],
   async view(host, [file], api) {
     const { doc, sizes } = await E.open(host, file, api, 'Editing');

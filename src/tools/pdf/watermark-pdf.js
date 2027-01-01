@@ -227,6 +227,7 @@ P.tool({
       type: 'check',
       label: 'Bold',
       def: true,
+      more: true,
       show: options => isCustom(options) && options.kind === 'text',
     },
     {
@@ -239,7 +240,8 @@ P.tool({
         ['under', 'Under the page'],
       ],
       show: isCustom,
-      help: 'Under works only where the page has no background of its own. Scans always have one.',
+      more: true,
+      help: 'Under the page does not show on scans and pages with a background.',
     },
     DC.pagesOption,
     {
@@ -247,7 +249,7 @@ P.tool({
       type: 'check',
       label: 'Make it hard to remove',
       def: false,
-      help: 'Turns each marked page into one picture with the mark burned in. Text on those pages can no longer be selected, searched or read aloud, and the file may grow.',
+      help: 'Turns the pages into pictures, so their text can no longer be selected.',
     },
     {
       id: 'dpi',
@@ -257,6 +259,7 @@ P.tool({
       min: 72,
       max: 400,
       step: 1,
+      more: true,
       show: options => options.hard,
     },
   ],
@@ -295,10 +298,12 @@ P.tool({
         );
         ctx.note(
           `Marked pages are now pictures at ${dpi} dpi with the mark burned in. Their text can no longer be selected, searched or read aloud.`,
+          'fact',
         );
       } else
         ctx.note(
-          'The watermark is a separate layer. Anyone with a PDF editor can take it off. Turn on "Make it hard to remove" if that matters.',
+          'The watermark is a separate layer, so a PDF editor can take it off. If that matters, turn on "Make it hard to remove".',
+          'fact',
         );
       return P.out(`${file.stem}-watermarked`, marked, `${DC.plural(pages.length, 'page')} marked`);
     });

@@ -31,7 +31,10 @@ function stillEmpty(fields, values) {
 /** What the user should know about the result. */
 function explain({ xfa, scripts, fields }, { values, flatten, cut }, ctx) {
   if (xfa)
-    ctx.note('The Adobe XFA layer of this form was left out. The normal form fields are kept.');
+    ctx.note(
+      'The second copy of this form, which only Adobe programs can read (XFA), was left out. The normal fields are kept.',
+      'fact',
+    );
   if (scripts)
     ctx.note(
       'This form uses scripts to calculate or check some fields. They do not run here, so check the totals yourself.',
@@ -59,15 +62,15 @@ P.tool({
   keywords: 'acroform fields checkbox radio dropdown application flatten',
   accept: ['pdf'],
   max: 1,
-  action: 'Save filled form',
-  long: 'Type on the page or in the list. Both stay in step, and the page shows exactly what the saved file will look like.',
+  action: 'Create filled PDF',
+  long: 'Type on the page itself or in the list beside it.',
   options: [
     {
       id: 'flatten',
       type: 'check',
       label: 'Make it final',
       def: false,
-      help: 'The answers become part of the page and nobody can change the fields any more. Leave this off to keep the form fillable.',
+      help: 'The answers become part of the page, and the fields can no longer be changed.',
     },
   ],
   view: (host, [file], api) => F.edit(host, file, api),

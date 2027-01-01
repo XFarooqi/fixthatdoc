@@ -29,11 +29,12 @@ function checkWords(words, files, what, ctx) {
   if (what === 'look' || !empty.includes(true)) return;
   if (what === 'text') {
     const { name } = files[empty.indexOf(true)];
-    throw new UserError(
-      `"${name}" has no readable text, it is probably a scan. Choose "Look only".`,
-    );
+    throw new UserError(`"${name}" has no readable text, it is probably a scan. Choose "Look".`);
   }
-  ctx.note('At least one file has no readable text, so the pages were compared by how they look.');
+  ctx.note(
+    'At least one file has no readable text, so the pages were compared by how they look.',
+    'fact',
+  );
 }
 
 /** { gone, added, changes }: the words with their places, and the changes as [{ minus, plus }], each a list of words. */
@@ -241,11 +242,11 @@ function explain(rows, what, ctx) {
       'New page',
     );
     ctx.note(
-      `${pages} ${wordsOnly.length === 1 ? 'has' : 'have'} changed words, so pictures and layout were not compared there. Choose "Look only" to see those changes too.`,
+      `${pages} ${wordsOnly.length === 1 ? 'has' : 'have'} changed words, so pictures and layout were not compared there. Choose "Look" to see those changes too.`,
     );
   }
   const frames = total(rows, 'areas') ? ', orange frames areas that look different' : '';
-  ctx.note(`Red marks words that are gone, green marks new words${frames}.`);
+  ctx.note(`Red marks words that are gone, green marks new words${frames}.`, 'fact');
 }
 
 P.tool({
@@ -267,11 +268,11 @@ P.tool({
       label: 'Compare',
       def: 'both',
       choices: [
-        ['both', 'Words, then look'],
-        ['text', 'Words only'],
-        ['look', 'Look only'],
+        ['both', 'Text and look'],
+        ['text', 'Text'],
+        ['look', 'Look'],
       ],
-      help: 'Look compares the drawn pages, which also works for scans.',
+      help: 'Look compares pictures of the pages, which also works for scans.',
     },
     { id: 'only', type: 'check', label: 'Show only pages with changes', def: true },
   ],
@@ -294,6 +295,7 @@ P.tool({
           what === 'text'
             ? 'The words are the same in both files. Pictures and layout were not compared.'
             : 'No differences were found.',
+          'fact',
         );
         return [list];
       }

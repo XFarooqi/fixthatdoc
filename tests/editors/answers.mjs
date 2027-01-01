@@ -87,6 +87,20 @@ await suite(check => {
   );
 
   check(
+    'a field says how full it is once little space is left',
+    async ({ page }) => {
+      await openEditor(page, 'fill-form', 'form.pdf');
+      const list = page.locator('.pf-list');
+      assert.doesNotMatch(await list.innerText(), /characters/);
+      await inList(page, 'account').fill('1234567890');
+      await list.getByText('10 of 12 characters').waitFor();
+      await page.fill(onPage('account'), '123');
+      await list.getByText(/of 12 characters/).waitFor({ state: 'detached' });
+    },
+    WIDE,
+  );
+
+  check(
     'a letter that no font has is reported with its field and refused on saving',
     async ({ page }) => {
       await openEditor(page, 'fill-form', 'form.pdf');

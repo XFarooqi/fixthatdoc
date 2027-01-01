@@ -78,7 +78,7 @@ P.tool({
       label: 'Text',
       def: 'Page {n} of {total}',
       show: o => o.style === 'custom',
-      help: '{n} is the number, {n:4} pads it with zeros, {total} is the last number, {file} is the file name.',
+      help: '{n} is the number, {n:4} makes it 0001, {total} is the last number, {file} is the file name.',
     },
     {
       id: 'prefix',
@@ -106,7 +106,7 @@ P.tool({
       label: 'Pages to number',
       def: '',
       placeholder: 'All pages',
-      help: `To skip a cover: 2-last. ${DC.PAGES_HELP}`,
+      help: 'To skip a cover, type 2-last.',
     },
     {
       id: 'go',
@@ -125,7 +125,15 @@ P.tool({
       help: 'For documents printed on both sides.',
       show: o => /left|right/.test(o.pos),
     },
-    { id: 'size', type: 'number', label: 'Text size, in points', def: 10, min: 4, max: 96 },
+    {
+      id: 'size',
+      type: 'number',
+      label: 'Text size, in points',
+      def: 10,
+      min: 4,
+      max: 96,
+      more: true,
+    },
     {
       id: 'margin',
       type: 'number',
@@ -133,15 +141,17 @@ P.tool({
       def: 10,
       min: 0,
       max: 100,
+      more: true,
     },
-    { id: 'color', type: 'color', label: 'Colour', def: '#000000' },
-    { id: 'bold', type: 'check', label: 'Bold', def: false },
+    { id: 'color', type: 'color', label: 'Colour', def: '#000000', more: true },
+    { id: 'bold', type: 'check', label: 'Bold', def: false, more: true },
     {
       id: 'box',
       type: 'check',
       label: 'White box behind the number',
       def: false,
       help: 'Helps on scans and dark pages.',
+      more: true,
     },
   ],
   async view(host, files, api) {
@@ -214,16 +224,11 @@ P.tool({
         null,
         P.job(c, [bytes]),
       );
-      return P.out(
-        `${f.stem}-numbered`,
-        r.bytes,
-        `${fillIn(t, from, from + l.length - 1, f.stem)} to ${fillIn(
-          t,
-          from + l.length - 1,
-          from + l.length - 1,
-          f.stem,
-        )}`,
-      );
+      const last = from + l.length - 1;
+      const ends = [...new Set([from, last])].map(n => fillIn(t, n, last, f.stem));
+      const what =
+        o.style === 'bates' ? ends.join(' to ') : `${DC.plural(l.length, 'page')} numbered`;
+      return P.out(`${f.stem}-numbered`, r.bytes, what);
     });
   },
 });

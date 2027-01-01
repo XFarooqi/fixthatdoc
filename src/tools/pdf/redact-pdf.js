@@ -29,13 +29,14 @@ P.tool({
   max: 1,
   action: 'Remove for good',
   long: 'Draw boxes or search for words. What is under a box is deleted from the file, not just covered.',
+  tip: 'What is under a box is deleted from the file, not just covered.',
   options: [
     {
       id: 'safest',
       type: 'check',
       label: AS_PICTURES,
       def: false,
-      help: 'The safest choice for scans with hidden text, and when drawings or unusual content lie under a box. Text on those pages can no longer be selected.',
+      help: 'The safest choice for scans with hidden text and for drawings. Text on those pages can no longer be selected.',
     },
   ],
   view: (host, [file], api) => new Editor(host, api).open(file),
@@ -167,6 +168,7 @@ class Editor {
     this.matchCase = el('input', { type: 'checkbox' });
     this.whole = el('input', { type: 'checkbox' });
     this.findButton = P.btn('Mark all', 'search', () => this.running.add(this.search()));
+    this.afterSearch = el('p', { class: 'pdf-hint', hidden: true }, MAY_BE_MISSED);
     return [
       el('div', { class: 'pdf-bar' }, this.query, this.findButton),
       el(
@@ -175,7 +177,7 @@ class Editor {
         el('label', { class: 'ck' }, this.matchCase, 'Match capitals and accents'),
         el('label', { class: 'ck' }, this.whole, 'Whole words'),
       ),
-      el('p', { class: 'pdf-hint' }, `Capitals and accents do not matter. ${MAY_BE_MISSED}`),
+      this.afterSearch,
     ];
   }
 
@@ -253,6 +255,7 @@ class Editor {
       api.say(reason, 'warn');
       return reason;
     }
+    this.afterSearch.hidden = false;
     const boxes = found.boxes.map(box => this.mark(stage.boxes[box.page], box));
     this.searches = this.searches.filter(search => search.word.text !== word.text);
     this.searches.push({ word, boxes, elsewhere });

@@ -50,9 +50,13 @@ P.tool({
             'page',
           )} that could be found. Check that no page is missing.`,
         );
-      else if (r.isSound) ctx.note(`${who}No damage was found. The file was rewritten cleanly.`);
+      else if (r.isSound)
+        ctx.note(`${who}No damage was found. The file was written again.`, 'fact');
       else if (!losses.length)
-        ctx.note(`${who}The file had faults, which were put right. Nothing seems to be missing.`);
+        ctx.note(
+          `${who}The file had faults, which were put right. Nothing seems to be missing.`,
+          'fact',
+        );
       return P.out(`${f.stem}-repaired`, r.bytes, DC.plural(n, 'page'));
     }),
 });

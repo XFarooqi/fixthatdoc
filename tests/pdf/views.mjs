@@ -57,6 +57,18 @@ await suite(check => {
     assert.match(await page.locator('.pg.out').getAttribute('aria-label'), /will be removed/);
   });
 
+  for (const [what, style, wanted] of [
+    ['how many pages have a number', 'of', /3 pages numbered/],
+    ['the first and the last Bates number', 'bates', /000001 to 000003/],
+  ])
+    check(`the result says ${what}`, async ({ page }) => {
+      await open(page, 'page-numbers', 'annex.pdf');
+      await drawn(page);
+      await page.selectOption('#o-style', style);
+      await start(page);
+      assert.match(await page.locator('.results .res').first().innerText(), wanted);
+    });
+
   check('the buttons for odd and even pages', async ({ page }) => {
     const odd = await use(page, 'extract-pages', ['twelve.pdf'], () => button(page, 'Odd').click());
     assert.deepEqual(numbers(odd), [1, 3, 5, 7, 9, 11]);

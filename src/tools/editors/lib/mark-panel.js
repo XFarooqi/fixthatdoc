@@ -35,12 +35,7 @@ E.MarkPanel = class {
       );
     else
       this.node.replaceChildren(
-        el('h2', {}, 'How it works'),
-        el(
-          'p',
-          {},
-          'Tap a card above to put your signature, your initials or the date on the page. Then drag it into place, or pull a corner to change its size.',
-        ),
+        el('p', {}, 'Tap a card above, then drag it into place. Pull a corner to change its size.'),
       );
   }
 

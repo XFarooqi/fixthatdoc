@@ -7,6 +7,7 @@ const { el } = DC;
 const F = (DC.pdfForm ||= {});
 
 const LARGEST_LIST = 6; // lines
+const NEARLY_FULL = 0.8; // of the letters that a field can hold
 
 /** The controls of a form, the values in them, and what happens when one of them changes. */
 F.Controls = class {
@@ -243,26 +244,39 @@ F.Controls = class {
 
   writtenRow(field, hint) {
     const id = `pf-${this.number(field)}`;
-    const about = `${id}-h`;
-    const attributes = { id, 'aria-describedby': hint ? about : null };
+    const about = el('div', { id: `${id}-h` }, hint && el('small', {}, hint));
+    const attributes = { id, 'aria-describedby': about.id };
     const control = this.written(field, attributes, () => this.events.onfocus(field));
-    const row = el(
-      'div',
-      { class: 'f' },
-      el('label', { class: 'lb', for: id }, F.title(field)),
-      control.node,
-      hint && el('small', { id: about }, hint),
-    );
+    if (field.max != null) about.append(this.room(field, control));
+    const label = el('label', { class: 'lb', for: id }, F.title(field));
+    const row = el('div', { class: 'f' }, label, control.node, about);
     control.mark = isOn => row.classList.toggle('hot', isOn);
     return row;
   }
+
+  /** Says how full a field is, but only when there is little space left. */
+  room({ max }, control) {
+    const text = el('small', {});
+    const show = () => {
+      const { length } = control.node.value;
+      text.hidden = length < max * NEARLY_FULL;
+      text.textContent = text.hidden ? '' : `${length} of ${DC.plural(max, 'character')}`;
+    };
+    const { sync } = control;
+    control.sync = value => {
+      sync(value);
+      show();
+    };
+    control.node.addEventListener('input', show);
+    show();
+    return text;
+  }
 };
 
-function hintOf({ readOnly, required, max, type, multi }) {
+function hintOf({ readOnly, required, type, multi }) {
   return [
     readOnly && 'Read only',
     required && !readOnly && 'Must be filled in',
-    max != null && `At most ${DC.plural(max, 'character')}`,
     type === 'list' && multi && 'Several choices possible',
   ]
     .filter(Boolean)

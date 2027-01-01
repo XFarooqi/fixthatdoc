@@ -118,6 +118,14 @@ suite(check => {
     assert.doesNotMatch(bookmarks.join(), /Zubair|Qamar/);
   });
 
+  check('what a search can miss is said with the first search', async ({ page }) => {
+    await redact(page, 'turned.pdf');
+    const advice = page.getByText('Look through the pages before you pass the file on.');
+    assert.equal(await advice.isVisible(), false);
+    await search(page, NAME);
+    await advice.waitFor();
+  });
+
   check('the same search again adds no second box', async ({ page }) => {
     await redact(page, 'turned.pdf');
     for (let round = 0; round < 2; round++) {

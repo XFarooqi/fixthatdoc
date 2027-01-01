@@ -204,8 +204,8 @@ P.tool({
   keywords: 'add signature initials autograph esign date approve',
   accept: ['pdf'],
   max: 1,
-  action: 'Save signed PDF',
-  long: 'This puts the look of your signature on the page. It is not a certificate-based digital signature: it does not prove who signed, or that the file stayed the same afterwards.',
+  action: 'Create signed PDF',
+  long: 'Draw, type or upload your signature and place it on the page. It is not a certificate-based digital signature, so it does not prove who signed.',
   options: [],
   async view(host, [file], api) {
     const { doc, sizes } = await E.open(host, file, api, 'Adding your signature');

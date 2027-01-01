@@ -52,7 +52,7 @@ DC.fileList = ({ files, roles = [], sortable, move, remove, button }) => {
         'span',
         { class: 'nm' },
         el('b', { title: file.name, dir: 'auto' }, file.name),
-        el('small', {}, role + DC.size(file.size)),
+        el('small', {}, role, el('span', { class: 'size' }, DC.size(file.size))),
       ),
       slot,
       canMove && [

@@ -26,6 +26,15 @@ test('a name is never empty and never starts or ends with a dot or a space', () 
   assert.equal(cut, 'a'.repeat(199));
 });
 
+test('dates are written out', () => {
+  assert.equal(DC.dateText(2026, 8, 14, '17:22'), '14 August 2026, 17:22');
+  assert.equal(DC.dateText(2026, 8, 14), '14 August 2026');
+  assert.equal(DC.dateText(2026, 8), 'August 2026');
+  assert.equal(DC.dateText(2026), '2026');
+  assert.equal(DC.dateText(2026, 13, 1), '');
+  assert.equal(DC.dateText(2026, 2, 30), '');
+});
+
 test('a hostile name does not take long', () => {
   const start = performance.now();
   DC.safeName('a' + ' '.repeat(300000) + 'b');

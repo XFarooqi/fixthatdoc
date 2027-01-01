@@ -10,7 +10,7 @@ P.tool({
   desc: 'Turn colours to grey, text stays text',
   keywords: 'grayscale black and white bw print ink monochrome',
   accept: ['pdf'],
-  action: 'Make grey',
+  action: 'Convert to grey',
   run: (files, o, ctx) =>
     P.each(files, ctx, async (f, c) => {
       const bytes = await P.openToChange(f, c);
@@ -40,6 +40,10 @@ P.tool({
           } at 200 dpi. The text there can no longer be selected.`,
         );
       }
-      return P.out(`${f.stem}-grey`, out, `Text kept${bad.length ? ' on the other pages' : ''}`);
+      return P.out(
+        `${f.stem}-grey`,
+        out,
+        bad.length ? 'Text kept on the other pages' : 'Text can still be selected',
+      );
     }),
 });

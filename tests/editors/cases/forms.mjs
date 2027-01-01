@@ -84,7 +84,7 @@ fill(
   'the second form inside of a file is taken out',
   'both-forms.pdf',
   { values: { 'person.name': 'X' } },
-  { notes: [/XFA layer/, /scripts/] },
+  { notes: [/second copy of this form.*XFA/, /scripts/] },
 );
 fill(
   'an answer that is too long is reported and kept',

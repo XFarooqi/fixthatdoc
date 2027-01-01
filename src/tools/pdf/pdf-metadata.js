@@ -15,10 +15,22 @@ const PROPS = [
 
 const dateText = s => {
   const m = /^D:(\d{4})(\d\d)?(\d\d)?(\d\d)?(\d\d)?/.exec(s || '');
-  return m
-    ? [m[1], m[2] || '01', m[3] || '01'].join('-') + (m[4] ? ` ${m[4]}:${m[5] || '00'}` : '')
-    : s || 'not set';
+  if (!m) return s || '';
+  const [year, month, day] = m.slice(1, 4).map(Number);
+  return DC.dateText(year, month, day, m[4] && `${m[4]}:${m[5] || '00'}`) || s;
 };
+
+/** What the file says about itself and cannot be changed here. */
+const factsOf = ({ meta: m, pages }) =>
+  [
+    DC.plural(pages.length, 'page'),
+    m.created && `Created on ${dateText(m.created)}`,
+    m.modified && `Last changed on ${dateText(m.modified)}`,
+    m.other.length && `Other details: ${m.other.join(', ')}`,
+    m.files && DC.plural(m.files, 'attached file'),
+  ]
+    .filter(Boolean)
+    .map(fact => el('li', {}, fact));
 
 P.tool({
   id: 'pdf-metadata',
@@ -28,7 +40,7 @@ P.tool({
   keywords: 'metadata properties author title info privacy strip',
   accept: ['pdf'],
   max: 1,
-  action: 'Save',
+  action: 'Update properties',
   options: [
     {
       id: 'mode',
@@ -67,22 +79,9 @@ P.tool({
     const gone = el(
       'p',
       { class: 'pdf-hint' },
-      'All of these details will be removed, also inside pictures.',
+      'The title, author, dates and all other details will be removed, also inside pictures.',
     );
-    host.append(
-      list,
-      gone,
-      el(
-        'p',
-        { class: 'pdf-hint' },
-        `Created: ${dateText(m.created)}. Changed: ${dateText(m.modified)}. ${DC.plural(
-          i.pages.length,
-          'page',
-        )}.${
-          m.other.length ? ` Other details: ${m.other.join(', ')}.` : ''
-        }${m.files ? ` ${DC.plural(m.files, 'attached file')}.` : ''}`,
-      ),
-    );
+    host.append(list, gone, el('ul', { class: 'pdf-hint pdf-facts' }, factsOf(i)));
     const mode = () => {
       const c = api.opts.mode === 'clear';
       list.hidden = c;

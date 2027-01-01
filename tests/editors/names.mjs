@@ -37,7 +37,7 @@ await suite(check => {
         const { page } = test;
         await page.evaluate(id => (location.hash = '#/' + id), tool);
         await page.setInputFiles('main input[type=file]', join(samples, file));
-        await page.locator('main :is(h2, h3)').first().waitFor();
+        await page.locator('.pe-panel, .pf-list').first().waitFor();
         await page.locator('.st-pic').first().waitFor();
         const problems = await page.evaluate(problemsOnPage);
         if (problems.length) throw new Error(problems.join('; '));
