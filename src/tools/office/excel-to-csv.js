@@ -170,7 +170,7 @@ DC.tool({
         ['first', 'First only'],
         ['named', 'By name'],
       ],
-      help: 'Every sheet becomes a CSV file of its own.',
+      help: 'In CSV, every sheet gets a file of its own.',
     },
     {
       id: 'names',

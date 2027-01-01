@@ -360,6 +360,44 @@ suite(check => {
     assert.match(await page.locator('.res li').nth(1).innerText(), /% smaller/);
   });
 
+  check('resizing says when the size stays, and when it grows', async ({ page }) => {
+    await open(page, 'resize-image');
+    await add(page, A);
+    await page.getByLabel('Width in pixels').fill(String(WIDTH));
+    await page.getByText(`Stays ${WIDTH} x ${HEIGHT} pixels`).waitFor();
+    await page.getByLabel('Width in pixels').fill(String(2 * WIDTH));
+    await page.getByText('Enlarging adds no detail.').waitFor();
+    await run(page);
+    await page.locator('.facts').getByText('adds pixels, not detail').waitFor();
+    assert.deepEqual(await notes(page), []);
+  });
+
+  check('details: dates as people write them, a name only with several files', async ({ page }) => {
+    const photo = await page.evaluate(async () => {
+      const data = new Uint8ClampedArray(64 * 48 * 4).fill(255);
+      const jpeg = await DC.img.job('codecs.jpeg', [{ data, width: 64, height: 48 }, {}]);
+      const word = value => [value & 255, value >> 8];
+      const long = value => [...word(value & 0xffff), ...word(value >>> 16)];
+      const date = [...new TextEncoder().encode('2026:08:14 17:22:10\0')];
+      const exif = [
+        ...[0x49, 0x49, ...word(42), ...long(8)],
+        ...[...word(1), ...word(0x8769), ...word(4), ...long(1), ...long(26), ...long(0)],
+        ...[...word(1), ...word(0x9003), ...word(2), ...long(date.length), ...long(44), ...long(0)],
+        ...date,
+      ];
+      const engine = await DC.img.engine();
+      const size = { width: 64, height: 48, dpi: 72 };
+      return [...engine.jpg.withExif(jpeg, Uint8Array.from(exif), size)];
+    });
+    await open(page, 'strip-metadata');
+    await add(page, file('photo.jpg', Buffer.from(photo)));
+    await page.locator('.im-table').getByText('14 August 2026, 17:22', { exact: true }).waitFor();
+    const names = page.getByRole('heading', { name: 'photo.jpg' });
+    assert.equal(await names.count(), 0);
+    await add(page, A);
+    await names.waitFor();
+  });
+
   check('the caption follows the size that a form asks for', async ({ page }) => {
     await open(page, 'target-image');
     await add(page, A);

@@ -49,6 +49,7 @@ async function cropJpeg(file, { aspect }, chosen, ctx) {
   if (!cut) {
     ctx.note(
       `"${file.name}" cannot be cut to this shape without saving it again, so it was saved at high quality.`,
+      'fact',
     );
     return null;
   }
@@ -84,8 +85,7 @@ const view = (host, files, api) =>
     shape: picture => shapeOf(api.opts.aspect, picture),
     start: { withShape: 1, free: 0.9 },
     text: ({ w, h }, { width, height }) =>
-      `Drag the box or its corners. Keeping ${I.dimensions(w * width, h * height)} ` +
-      `of ${I.dimensions(width, height)}.`,
+      `Keeps ${I.dimensions(w * width, h * height)} of ${I.dimensions(width, height)}.`,
   });
 
 DC.tool({
@@ -101,11 +101,12 @@ DC.tool({
     {
       id: 'lossless',
       type: 'check',
-      label: 'Cut JPG files without any quality loss',
+      label: 'Cut JPG files without quality loss',
       def: true,
-      help: 'The edges may move by up to 8 pixels. Turn this off for an exact cut, which saves the picture again.',
+      more: true,
+      help: 'The edges may move by up to 8 pixels. Turn this off for an exact cut.',
     },
-    { ...I.FORMAT, show: options => !options.lossless },
+    { ...I.FORMAT, more: true, show: options => !options.lossless },
   ],
   view,
   // rect: the same part of every picture. rects: a part of each, from the editor.

@@ -95,9 +95,18 @@ async function removeDetails(file, ctx) {
 
 const MOST_FILES = 30; // nobody reads more, and each one has to be read completely
 
-/** A heading and a table for one file, with the place first. */
-async function describe(file) {
-  const heading = el('h2', {}, file.name);
+const DATE = /^(\d{4})[:-](\d\d)[:-](\d\d)(?:[ T](\d\d:\d\d)\S*)?$/; // '2026:08:14 17:22:10'
+
+/** A detail as people write it. */
+const written = value =>
+  String(value).replace(
+    DATE,
+    (all, year, month, day, time) => DC.dateText(+year, +month, +day, time) || all,
+  );
+
+/** A table for one file, with the place first. With several files, its name stands above it. */
+async function describe(file, hasName) {
+  const heading = hasName ? el('h2', {}, file.name) : '';
   let details;
   try {
     details = await detailsOf(file, await file.bytes());
@@ -109,7 +118,7 @@ async function describe(file) {
   if (!rows.length)
     return [heading, el('p', { class: 'im-cap' }, 'No personal details found in this file.')];
   const cells = rows.map(([name, value]) =>
-    el('tr', {}, el('th', { scope: 'row' }, name), el('td', { dir: 'auto' }, value)),
+    el('tr', {}, el('th', { scope: 'row' }, name), el('td', { dir: 'auto' }, written(value))),
   );
   return [heading, el('table', { class: 'im-table' }, el('tbody', {}, cells))];
 }
@@ -123,7 +132,7 @@ function view(host, files, api) {
   }
   const fill = async () => {
     for (const file of files.slice(0, MOST_FILES)) {
-      const description = api.alive() && (await describe(file));
+      const description = api.alive() && (await describe(file, files.length > 1));
       if (description) list.append(...description);
     }
   };
@@ -137,7 +146,7 @@ DC.tool({
   icon: 'map-pin-off',
   desc: 'Delete GPS location, date, camera, author and hidden previews without touching the picture',
   keywords: 'exif metadata gps location privacy anonymous strip clean remove camera data xmp iptc',
-  long: 'Shows what a photo says about you, then removes it. The picture itself, its colours, its rotation and its print resolution stay exactly the same.',
+  long: 'Shows what a photo says about you, then removes it. The picture itself stays exactly the same.',
   accept: ['image'],
   action: 'Remove details',
   view,

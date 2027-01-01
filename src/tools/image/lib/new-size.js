@@ -43,12 +43,13 @@ I.previewOfSize = (preview, size, { mode = 'stretch', background } = {}) => {
     pen.fillRect(0, 0, width, height);
   }
   pen.drawImage(preview.canvas, ...I.placeIn(canvas, preview, mode));
+  if (size.width === preview.width && size.height === preview.height)
+    return { canvas, text: `Stays ${I.dimensions(size.width, size.height)}` };
   const isLarger = size.width > preview.width || size.height > preview.height;
-  const warning = '. This enlarges the picture; no detail is added.';
   const text =
     I.dimensions(preview.width, preview.height) +
     ' becomes ' +
     I.dimensions(size.width, size.height) +
-    (isLarger && !preview.isVector ? warning : '');
+    (isLarger && !preview.isVector ? '. Enlarging adds no detail.' : '');
   return { canvas, text };
 };

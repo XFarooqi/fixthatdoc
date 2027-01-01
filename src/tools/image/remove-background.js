@@ -43,9 +43,7 @@ async function removeBackground(file, options, ctx) {
     throw new DC.UserError(
       `"${file.name}" has no plain background that reaches the edges, so nothing could be removed.`,
     );
-  ctx.note(
-    'This works for plain backgrounds only. Check the edges, above all hair and shadows, before you use the picture.',
-  );
+  ctx.note('Check the edges, above all hair and shadows, before you use the picture.', 'fact');
   return results;
 }
 
@@ -60,8 +58,8 @@ const view = (host, files, api) =>
       const share = result.backgroundShare;
       const text =
         share < NOTHING_FOUND
-          ? 'No plain background found. Raise "How much may differ", or use another picture.'
-          : Math.round(share * 100) + '% of the picture was recognised as background.';
+          ? 'No plain background found. Raise "How much to remove", or use another picture.'
+          : Math.round(share * 100) + '% of the picture is background.';
       return { canvas: I.toCanvas(result), text };
     },
     { delay: PREVIEW_DELAY },
@@ -73,7 +71,7 @@ DC.tool({
   icon: 'eraser',
   desc: 'Make an even, single-colour background transparent or change its colour',
   keywords: 'transparent cutout white background passport product logo png',
-  long: 'Works on plain backgrounds such as a wall, a sheet of paper or a studio backdrop. It cannot separate a person from a busy scene.',
+  long: 'For plain backgrounds such as a wall or a sheet of paper. It cannot separate a person from a busy scene.',
   accept: ['image'],
   action: 'Remove background',
   options: [
@@ -97,11 +95,11 @@ DC.tool({
     {
       id: 'tolerance',
       type: 'range',
-      label: 'How much may differ',
+      label: 'How much to remove',
       def: 14,
       min: 3,
       max: 45,
-      help: 'Raise it if parts of the background remain. Lower it if parts of the subject disappear.',
+      help: 'Raise it if background remains. Lower it if too much disappears.',
     },
     {
       id: 'bottom',

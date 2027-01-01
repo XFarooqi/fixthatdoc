@@ -82,7 +82,7 @@ DC.tool({
         ['pixel', 'Pixelate'],
         ['blur', 'Blur'],
       ],
-      help: 'Use a solid colour for text, card numbers and passwords. Blurred or pixelated text can sometimes be worked out again.',
+      help: 'Use a solid colour for text and numbers. Blurred or pixelated text can sometimes be worked out again.',
     },
     {
       id: 'color',
@@ -100,7 +100,7 @@ DC.tool({
       max: 100,
       show: options => options.how !== 'solid',
     },
-    I.FORMAT,
+    { ...I.FORMAT, more: true },
   ],
   view,
   // rects: the boxes from the editor, [{ file, x, y, w, h }] with the number of the picture.

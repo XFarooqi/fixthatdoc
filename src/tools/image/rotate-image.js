@@ -40,6 +40,7 @@ async function turnWithoutLoss(file, operation, { edge }, ctx) {
     ctx.note(
       `"${file.name}": ${DC.plural(cut, 'pixel')} at one edge ${cut === 1 ? 'was' : 'were'} cut ` +
         'so that the rest keeps its exact quality.',
+      'fact',
     );
   return {
     name: file.stem + '-rotated.jpg',
@@ -189,14 +190,15 @@ DC.tool({
     {
       id: 'edge',
       type: 'select',
-      label: 'When a JPG does not turn evenly',
+      label: 'JPG with an uneven edge',
+      more: true,
       def: 'trim',
       choices: [
         ['trim', 'Cut a thin strip, no loss'],
         ['save', 'Keep every pixel, save again'],
       ],
       show: options => !options.angle,
-      help: 'Some JPG sizes leave an incomplete strip of up to 15 pixels at one edge.',
+      help: 'Some JPG files have a strip of up to 15 pixels that cannot be turned without loss.',
     },
   ],
   view,

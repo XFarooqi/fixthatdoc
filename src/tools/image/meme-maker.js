@@ -234,7 +234,7 @@ DC.tool({
   keywords: 'caption funny text impact top bottom gif',
   accept: ['image'],
   max: 1,
-  action: 'Make meme',
+  action: 'Create meme',
   options: [
     {
       id: 'style',
@@ -257,8 +257,15 @@ DC.tool({
     },
     { id: 'upper', type: 'check', label: 'Capital letters', def: true },
     { id: 'color', type: 'color', label: 'Text colour', def: '#ffffff', show: isOnPicture },
-    { id: 'outline', type: 'color', label: 'Outline colour', def: '#000000', show: isOnPicture },
-    I.FORMAT,
+    {
+      id: 'outline',
+      type: 'color',
+      label: 'Outline colour',
+      def: '#000000',
+      more: true,
+      show: isOnPicture,
+    },
+    { ...I.FORMAT, more: true },
   ],
   view,
   // texts: the texts on the picture with their places, from the editor.

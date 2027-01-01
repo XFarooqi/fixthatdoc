@@ -68,6 +68,6 @@ hide(
 );
 hide('no box', 'small.png', {}, { error: /Draw a box/ });
 
-cutOut('portrait without its wall', 'portrait.jpg', {}, { notes: [/plain backgrounds only/] });
+cutOut('portrait without its wall', 'portrait.jpg', {}, { notes: [/Check the edges/] });
 cutOut('portrait before white', 'portrait.jpg', { out: 'color' });
 cutOut('no plain background', 'photo.jpg', { tolerance: 3 }, { error: /no plain background/ });

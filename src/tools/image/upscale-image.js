@@ -40,9 +40,9 @@ DC.tool({
   id: 'upscale-image',
   name: 'Enlarge image',
   icon: 'image-upscale',
-  desc: 'Two to four times more pixels with smooth edges. Adds no real detail',
+  desc: 'Two to four times more pixels with smooth edges',
   keywords: 'upscale bigger increase resolution hd 4k enhance',
-  long: 'Useful when a form or printer asks for more pixels. The picture gets larger and cleaner than with a simple stretch, but detail that is not in the original cannot be brought back.',
+  long: 'For forms and printers that ask for more pixels.',
   accept: ['image'],
   action: 'Enlarge',
   options: [
@@ -58,7 +58,7 @@ DC.tool({
       ],
     },
     { id: 'sharp', type: 'range', label: 'Sharpen edges', def: 30, min: 0, max: 100 },
-    { id: 'art', type: 'check', label: 'Pixel art: keep hard square pixels', def: false },
+    { id: 'art', type: 'check', label: 'Keep hard pixels, for pixel art', def: false },
     I.FORMAT,
   ],
   view: (host, files, api) =>
@@ -69,7 +69,7 @@ DC.tool({
   async run(files, options, ctx) {
     const results = await I.each(files, ctx, (file, _, fileCtx) => enlarge(file, options, fileCtx));
     if (files.some(({ kind }) => kind !== 'svg'))
-      ctx.note('The result has more pixels but no added detail.');
+      ctx.note('The result has more pixels but no added detail.', 'fact');
     return results;
   },
 });

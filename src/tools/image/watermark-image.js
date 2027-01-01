@@ -296,7 +296,7 @@ DC.tool({
         ['single', 'Once'],
         ['tile', 'Repeated'],
       ],
-      help: 'Two diagonal lines in red at 15% is the usual mark for copies given to a bank.',
+      help: 'Two diagonal lines are usual on copies for a bank.',
     },
     {
       id: 'text',
@@ -332,6 +332,7 @@ DC.tool({
       min: -90,
       max: 90,
       unit: '°',
+      more: true,
       show: options => options.look !== 'lines',
       help: 'Below zero tilts upwards.',
     },
@@ -342,7 +343,7 @@ DC.tool({
       def: 'bottom-right',
       show: options => options.look === 'single',
     },
-    I.FORMAT,
+    { ...I.FORMAT, more: true },
   ],
   view,
   // logo: a picture file. rect: the place of a single mark, when the user has moved it.

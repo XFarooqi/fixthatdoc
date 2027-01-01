@@ -52,7 +52,7 @@ async function resize(file, options, ctx) {
     return I.finalJob('ops.frame', [picture, width, height, frame], ctx);
   });
   if (isEnlarged)
-    ctx.note('Enlarging adds pixels, not detail. The picture will look softer, not sharper.');
+    ctx.note('The picture was enlarged. That adds pixels, not detail, so it looks softer.', 'fact');
   return results;
 }
 
@@ -85,7 +85,7 @@ async function changeResolution(file, wanted, ctx) {
     return {
       name: stem + suffix + '.' + DC.ext(kind),
       blob: DC.blob(bytes, kind),
-      note: written + ' DPI, picture data unchanged',
+      note: written + ' DPI, same picture',
     };
   }
   const opened = await I.open(file, ctx, { pages: true, square: false });
@@ -212,7 +212,7 @@ DC.tool({
       max: 4800,
       step: 1,
       show: options => options.mode === 'dpi',
-      help: 'Only the print size stored in the file changes. No pixel is touched.',
+      help: 'Only the print size in the file changes, not the picture.',
     },
     { ...I.FORMAT, show: options => options.mode !== 'dpi' },
   ],
