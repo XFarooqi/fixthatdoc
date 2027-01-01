@@ -128,7 +128,7 @@ sheets(
   'form.pdf',
   { per: '2' },
   {
-    notes: [/Form fields are printed/],
+    notes: [/Form fields look as before/],
   },
 );
 sheets('sheets are filled from the right and downwards', TWELVE, {

@@ -41,7 +41,7 @@ P.tool({
   keywords: 'n-up nup handout booklet imposition save paper print',
   accept: ['pdf'],
   max: 1,
-  action: 'Make sheets',
+  action: 'Create sheets',
   options: [
     {
       id: 'per',
@@ -52,7 +52,6 @@ P.tool({
         ...[2, 3, 4, 6, 8, 9, 12, 16].map(n => [n, `${n} pages`]),
         ['booklet', 'Booklet to fold'],
       ],
-      help: 'Booklet: print on both sides, flip on the short edge, then fold the stack.',
     },
     { id: 'paper', type: 'select', label: 'Paper', def: 'a4', choices: P.paperChoices },
     {
@@ -76,6 +75,7 @@ P.tool({
         ['across', 'Across'],
         ['down', 'Down'],
       ],
+      more: true,
       show: o => o.per !== 'booklet',
     },
     {
@@ -83,11 +83,20 @@ P.tool({
       type: 'check',
       label: 'Right to left',
       def: false,
+      more: true,
       help: 'For Arabic and Urdu documents. A booklet then opens from the right.',
     },
-    { id: 'margin', type: 'number', label: 'Margin, in mm', def: 6, min: 0, max: 50 },
-    { id: 'gap', type: 'number', label: 'Space between pages, in mm', def: 3, min: 0, max: 50 },
-    { id: 'border', type: 'check', label: 'Thin line around each page', def: false },
+    { id: 'margin', type: 'number', label: 'Margin, in mm', def: 6, min: 0, max: 50, more: true },
+    {
+      id: 'gap',
+      type: 'number',
+      label: 'Space between pages, in mm',
+      def: 3,
+      min: 0,
+      max: 50,
+      more: true,
+    },
+    { id: 'border', type: 'check', label: 'Thin line around each page', def: false, more: true },
   ],
   view: (host, files, api) => P.stepPreview(host, files, api, fewSheets, sheetStep),
   async run([f], o, ctx) {
@@ -117,9 +126,11 @@ P.tool({
           s.linksLost,
           'link',
         )} cannot be clicked any more, because pages were placed on sheets.`,
+        'fact',
       );
-    if (info.form)
-      ctx.note('Form fields are printed as they look now and can no longer be filled in.');
+    if (info.form) ctx.note('Form fields look as before, but can no longer be filled in.', 'fact');
+    if (o.per === 'booklet')
+      ctx.note('Print on both sides, flip on the short edge, then fold the stack.', 'fact');
     return [
       P.out(
         f.stem + (o.per === 'booklet' ? '-booklet' : `-${o.per}-per-sheet`),

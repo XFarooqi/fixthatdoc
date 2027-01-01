@@ -98,10 +98,8 @@ P.pagePicker = remove => async (host, files, api) => {
   });
   const show = () => {
     hint.textContent = sel.size
-      ? `${(remove ? 'Removes ' : 'Takes ') + sel.size} of ${DC.plural(n, 'page')}.`
-      : `Tap the pages to ${
-          remove ? 'remove' : 'take out'
-        }, or type them. Hold Shift to select a row of pages.`;
+      ? `${sel.size} of ${DC.plural(n, 'page')} ${remove ? 'will be removed' : 'selected'}`
+      : `Tap the pages you want to ${remove ? 'remove' : 'keep'}, or type their numbers.`;
     g.label();
   };
   const read = () => {

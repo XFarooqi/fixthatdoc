@@ -85,7 +85,7 @@ class Organizer {
       items: this.items,
       key: item => String(item.turn),
       paint: item => this.paint(item),
-      caption: (item, i) => [String(i + 1), this.origin(item)],
+      caption: (item, i) => [String(i + 1), this.origin(item, i)],
       name: (item, i) =>
         `Position ${i + 1}, ${
           item.blank ? 'blank page' : `page ${item.page + 1} of ${item.file.name}`
@@ -101,7 +101,7 @@ class Organizer {
   showState() {
     this.undoButton.disabled = !this.kept.undo.length;
     this.mixButton.hidden = this.filesInUse().length < 2;
-    this.hint.textContent = `${DC.plural(this.items.length, 'page')} in the new file.`;
+    this.hint.textContent = `The new file has ${DC.plural(this.items.length, 'page')}.`;
   }
 
   /* ---------- how a page looks ---------- */
@@ -115,10 +115,10 @@ class Organizer {
     return P.turned(canvas, turn);
   }
 
-  /** Where a page comes from. */
-  origin({ blank, file, page }) {
+  /** Where a page comes from, unless it is where it was. */
+  origin({ blank, file, page }, i) {
     if (blank) return 'Blank page';
-    if (this.files.length < 2) return `was page ${page + 1}`;
+    if (this.files.length < 2) return page === i ? '' : `was page ${page + 1}`;
     return file.stem + (file.kind === 'pdf' ? `, p. ${page + 1}` : '');
   }
 
@@ -278,9 +278,9 @@ P.tool({
   icon: 'layout-grid',
   desc: 'Reorder, turn, copy, delete and add pages',
   keywords: 'organize reorder sort arrange move duplicate blank reverse interleave scan insert',
-  long: 'Drag pages into order, or use the buttons on each page. Add more PDFs or pictures to mix them in.',
+  tip: 'Drag pages into order. Add more files to mix their pages in.',
   accept: ['pdf', 'image'],
-  action: 'Save new PDF',
+  action: 'Create PDF',
   async view(host, files, api) {
     const organizer = new Organizer(host, files, api);
     if (await organizer.readFiles()) organizer.show();

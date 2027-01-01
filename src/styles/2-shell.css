@@ -424,8 +424,25 @@ h1 + .grid {
   margin-left: -8px; /* no gap: it is the second half of the label */
   white-space: pre;
 }
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
 .slot:empty {
   display: none;
+}
+.slot small {
+  flex: 1 1 auto;
+}
+.slot input {
+  flex: none;
+  width: 130px;
+  padding: 7px 10px;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+  background: var(--bg);
 }
 .thumb {
   width: 44px;
@@ -618,7 +635,15 @@ dialog h2 {
     line-height: 1.2;
   }
   .files li {
+    flex-wrap: wrap;
     gap: 8px;
+  }
+  .slot {
+    order: 1; /* in a line of its own */
+    flex: 1 0 100%;
+  }
+  .slot input {
+    flex: 0 1 60%;
   }
   .files .btn .ico {
     display: none;

@@ -20,31 +20,35 @@ P.tool({
       type: 'check',
       label: 'Add a bookmark for each file',
       def: true,
-      help: 'Bookmarks inside the files are always kept.',
+      help: 'Bookmarks that are already in the files stay.',
     },
     {
       id: 'even',
       type: 'check',
       label: 'Start every file on a right-hand page',
       def: false,
-      help: 'Adds a blank page after files with an odd number of pages, for double-sided printing.',
+      more: true,
+      help: 'For double-sided printing. Adds a blank page where one is needed.',
     },
   ],
   async view(host, files, api) {
     const keep = api.opts.$ranges || (api.opts.$ranges = new Map());
-    const list = el('ul', { class: 'pdf-rows' });
-    if (files.length < 2)
-      host.append(el('p', { class: 'pdf-hint' }, 'Add the other files, then put them in order.'));
+    const isAlone = files.length < 2;
     host.append(
-      list,
-      el('p', { class: 'pdf-hint' }, `Leave "Pages" empty to use the whole file. ${DC.PAGES_HELP}`),
+      el(
+        'p',
+        { class: 'pdf-hint' },
+        isAlone
+          ? 'Add the other files, then put them in order.'
+          : `To use only some pages of a file, type them next to it. ${DC.PAGES_HELP}`,
+      ),
     );
     for (const f of files) {
-      const info = el('small', {}, f.kind === 'pdf' ? 'Reading…' : 'Picture, becomes one page');
-      const row = el('li', {}, el('span', { class: 'nm' }, el('b', {}, f.name), info));
-      list.append(row);
+      const info = el('small', {}, f.kind === 'pdf' ? 'Reading…' : '1 page');
+      const slot = api.slot(f);
+      slot.append(info);
       if (f.kind !== 'pdf') continue;
-      row.append(
+      slot.append(
         el('input', {
           type: 'text',
           placeholder: 'All pages',

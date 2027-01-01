@@ -20,6 +20,8 @@ const turned = (o, info) => {
   });
 };
 
+const TAP = 'Tap a page to turn only that one.';
+
 P.tool({
   id: 'rotate-pdf',
   name: 'Rotate PDF',
@@ -38,7 +40,7 @@ P.tool({
         [90, 'Right'],
         [270, 'Left'],
         [180, 'Upside down'],
-        [0, 'Only tapped pages'],
+        [0, 'Single pages'],
       ],
     },
     {
@@ -80,7 +82,7 @@ P.tool({
       info.push({ w: v.width, h: v.height });
     }
     let deg = info.map(() => 0);
-    const hint = el('p', { class: 'pdf-hint' }, 'Tap a page to turn just that page.');
+    const hint = el('p', { class: 'pdf-hint' }, TAP);
     host.append(hint);
     const g = P.grid(host, {
       items: info.map((_, i) => ({ i })),
@@ -97,7 +99,7 @@ P.tool({
     const calc = () => {
       try {
         deg = turned(Object.assign({}, api.opts, { extra }), info);
-        hint.textContent = 'Tap a page to turn just that page.';
+        hint.textContent = TAP;
       } catch (e) {
         hint.textContent = e.message;
       }

@@ -85,6 +85,22 @@
   border-color: var(--acc);
   color: var(--acc-ink);
 }
+/* A cross instead of the tick: this page goes. */
+.pg.out .tick {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: transparent;
+}
+.pg.out .tick .ico {
+  display: none;
+}
+.pg.out .tick::before {
+  content: '\00d7';
+  color: var(--card);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+}
 .pg.out .pic {
   opacity: 0.25;
 }

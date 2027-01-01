@@ -55,7 +55,7 @@ P.tool({
   accept: ['pdf'],
   max: 1,
   action: 'Crop',
-  long: 'Cropping hides what is outside the frame, it does not delete it. Anyone can bring it back with a PDF editor. To remove something for good, use Redact PDF.',
+  long: 'Trim margins or keep one area of the page. The rest is hidden, not deleted. To remove something for good, use Redact PDF.',
   options: [
     {
       id: 'mode',
@@ -63,8 +63,8 @@ P.tool({
       label: 'Crop',
       def: 'same',
       choices: [
-        ['same', 'Same frame on every page'],
-        ['auto', 'Trim white margins'],
+        ['same', 'To a frame'],
+        ['auto', 'White margins'],
       ],
     },
     {
@@ -120,9 +120,8 @@ P.tool({
     const mm = () => {
       const w = (box.w * vp.width) / P.MM;
       const h = (box.h * vp.height) / P.MM;
-      size.textContent = `Frame: ${w.toFixed(0)} x ${h.toFixed(
-        0,
-      )} mm. Drag it, pull the handles, or use the arrow keys.`;
+      const pages = doc.numPages > 1 ? ' The same frame is used on every page.' : '';
+      size.textContent = `${w.toFixed(0)} x ${h.toFixed(0)} mm.${pages}`;
     };
     let S = null;
     S = await P.pageStage(host, doc, {
@@ -224,6 +223,7 @@ P.tool({
             (blank.length === 1
               ? ' is empty and was left as it is.'
               : ' are empty and were left as they are.'),
+          'fact',
         );
       if (!steps.length) throw new UserError('These pages are empty, there is nothing to trim to.');
     } else {
@@ -236,7 +236,7 @@ P.tool({
     ctx.progress(0.85, 'Cropping');
     const r = await P.engine('edit', { bytes, steps }, null, P.job(ctx, [bytes]));
     ctx.note(
-      'The parts outside the frame are hidden, not deleted. They are still inside the file. Use Redact PDF if they must be gone.',
+      'What lies outside the frame is hidden, not deleted. To remove something for good, use Redact PDF.',
     );
     return [
       P.out(`${f.stem}-cropped`, r.bytes, `${DC.plural(l.length - blank.length, 'page')} cropped`),

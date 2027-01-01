@@ -70,7 +70,7 @@ P.tool({
       label: 'Direction',
       def: 'auto',
       choices: [
-        ['auto', 'Like each page'],
+        ['auto', 'As it is'],
         ['portrait', 'Portrait'],
         ['landscape', 'Landscape'],
       ],
@@ -84,7 +84,6 @@ P.tool({
         ['fit', 'Scale to fit'],
         ['none', 'Keep its size'],
       ],
-      help: 'Text and drawings stay sharp. Nothing is turned into a picture.',
     },
     {
       id: 'margin',
@@ -93,9 +92,10 @@ P.tool({
       def: 0,
       min: 0,
       max: 100,
+      more: true,
       show: o => o.scale === 'fit',
     },
-    DC.pagesOption,
+    { ...DC.pagesOption, more: true },
   ],
   view: (host, files, api) => P.stepPreview(host, files, api, fewOne, sizeStep),
   async run([f], o, ctx) {

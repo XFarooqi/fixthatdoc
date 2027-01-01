@@ -33,6 +33,30 @@ await suite(check => {
     assert.deepEqual(numbers(result).slice(0, 3), [1, 2, 3]);
   });
 
+  check('merge lists every file once, with its pages in the same row', async ({ page }) => {
+    await open(page, 'merge-pdf', 'twelve.pdf', 'annex.pdf');
+    const row = page.locator('.files li').first();
+    await row.getByText('12 pages').waitFor();
+    assert.ok(await row.getByLabel('Pages of twelve.pdf').isVisible());
+    assert.equal(await page.locator('main li', { hasText: 'twelve.pdf' }).count(), 1);
+  });
+
+  check('only pages that were moved say where they came from', async ({ page }) => {
+    await open(page, 'organize-pdf', 'annex.pdf');
+    const captions = () => page.locator('.pg .cap small').allInnerTexts();
+    await page.locator('.pg').nth(2).waitFor();
+    assert.deepEqual(await captions(), []);
+    await page.getByRole('button', { name: 'Move left', exact: true }).nth(1).click();
+    assert.deepEqual(await captions(), ['was page 2', 'was page 1']);
+  });
+
+  check('the page list says how many pages go', async ({ page }) => {
+    await open(page, 'remove-pages', 'annex.pdf');
+    await page.locator('.pg').nth(1).click();
+    await page.getByText('1 of 3 pages will be removed').waitFor();
+    assert.match(await page.locator('.pg.out').getAttribute('aria-label'), /will be removed/);
+  });
+
   check('the buttons for odd and even pages', async ({ page }) => {
     const odd = await use(page, 'extract-pages', ['twelve.pdf'], () => button(page, 'Odd').click());
     assert.deepEqual(numbers(odd), [1, 3, 5, 7, 9, 11]);
