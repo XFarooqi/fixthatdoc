@@ -18,7 +18,7 @@ async function convert(file, format, ctx, many) {
   O.notes(ctx, file, model.warnings, { to: format, flow: true, many }, skipped);
   O.noteHeads(ctx, file, heads, many);
   if (isPlain && model.sections.some(hasPicture))
-    O.note(ctx, file, 'Pictures were left out, because plain text cannot hold them.', many);
+    O.note(ctx, file, 'Pictures were left out, because plain text cannot hold them.', many, 'fact');
   return O.out(`${file.stem}.${format}`, text, format);
 }
 
@@ -28,7 +28,7 @@ DC.tool({
   icon: 'file-type',
   desc: 'Turn DOCX files into plain text, Markdown or HTML',
   keywords: 'docx txt html md markdown extract',
-  action: 'Convert',
+  action: 'Convert to text',
   accept: ['docx'],
   options: [
     {
@@ -41,7 +41,7 @@ DC.tool({
         ['md', 'Markdown'],
         ['html', 'HTML'],
       ],
-      help: 'TXT is only the words. Markdown and HTML also keep headings, lists, tables, links and pictures.',
+      help: 'Markdown and HTML keep headings, lists, tables, links and pictures.',
     },
   ],
   run: (files, options, ctx) =>

@@ -304,6 +304,19 @@ suite(check => {
     assert.equal(await asksBeforeClosing(page), true);
   });
 
+  check('one workbook for all files is offered once there are several', async ({ page }) => {
+    const table = name => ({ name, mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+    await open(page, 'csv-to-excel');
+    await add(page, table('a.csv'));
+    const choice = page.getByLabel('Put all files into one workbook');
+    await page.getByLabel('Recognise numbers and dates').waitFor();
+    assert.equal(await choice.isVisible(), false);
+    await add(page, table('b.csv'));
+    await choice.check();
+    await run(page);
+    await page.locator('.res').getByText('workbook.xlsx').waitFor();
+  });
+
   check('how much smaller a file became', async ({ page }) => {
     const summary = (before, after, note) =>
       page.evaluate(

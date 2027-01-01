@@ -14,6 +14,7 @@ function checkWorkbook(file, model, onlyFirst, note) {
   if (onlyFirst && model.sheetCount > 1)
     note(
       `Only the sheet ${model.sections[0].sheet} was converted, as chosen. The file has ${model.sheetCount} sheets.`,
+      'fact',
     );
 }
 
@@ -24,7 +25,7 @@ async function convert(file, options, ctx, many) {
   const onlyFirst = options.sheets === 'first';
   const model = await O.read(file, { paper, fit, gridlines, onlyFirst });
   if (file.kind === 'csv') usePaper(model.sections[0].page, paper);
-  else checkWorkbook(file, model, onlyFirst, text => O.note(ctx, file, text, many));
+  else checkWorkbook(file, model, onlyFirst, (text, kind) => O.note(ctx, file, text, many, kind));
   return O.toPdf(model, file, ctx, {}, { many, sheet: true });
 }
 

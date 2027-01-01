@@ -51,6 +51,7 @@ DC.tool({
         ['html', 'HTML'],
       ],
       help: 'Automatic follows the file type. Pasted text is read as Markdown.',
+      more: true,
     },
     O.paper(),
   ],

@@ -8,7 +8,7 @@ const SEPARATORS = { comma: ',', semicolon: ';', tab: '\t', pipe: '|' };
 function checkRows(rows, text, note) {
   const widest = rows.slice(0, 200).reduce((most, row) => Math.max(most, row.length), 0);
   if (widest === 1 && text.trim().includes('\n'))
-    note('Only one column was found. If that is wrong, choose the separator yourself.');
+    note('Only one column was found. If that is wrong, choose the separator in "More options".');
   const count = rows[0]?.length ?? 0;
   const odd = rows.filter(row => row.length !== count && row.some(field => field.trim())).length;
   if (odd && count > 1)
@@ -49,7 +49,7 @@ DC.tool({
   desc: 'Turn CSV or JSON data into an XLSX file',
   keywords: 'csv tsv json xlsx import data arabic urdu',
   action: 'Convert to Excel',
-  long: 'Makes a proper Excel file from CSV, TSV or JSON. Leading zeros, ID numbers and phone numbers stay exactly as they are, and Arabic and Urdu stay readable.',
+  long: 'Leading zeros, ID numbers and phone numbers stay exactly as they are.',
   accept: ['csv', 'json', 'txt'],
   options: [
     {
@@ -64,14 +64,15 @@ DC.tool({
         ['tab', 'Tab'],
         ['pipe', 'Vertical bar'],
       ],
+      more: true,
     },
     { id: 'header', type: 'check', label: 'The first row holds the column names', def: true },
     {
       id: 'detect',
       type: 'check',
-      label: 'Turn numbers and dates into real ones',
+      label: 'Recognise numbers and dates',
       def: true,
-      help: 'Values with leading zeros, more than 15 digits or a plus sign always stay text. So do dates when the file does not show which part is the day.',
+      help: 'IDs, phone numbers and unclear dates stay text.',
     },
     {
       id: 'join',
@@ -79,6 +80,7 @@ DC.tool({
       label: 'Put all files into one workbook',
       def: false,
       help: 'One sheet per file.',
+      show: (_, files) => files.length > 1,
     },
   ],
   async run(files, options, ctx) {

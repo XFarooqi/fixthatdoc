@@ -29,7 +29,10 @@ function chosenSheets(file, { names, hidden }, options, note) {
   if (options.sheets !== 'first') return names;
   const first = names.find(name => !hidden.includes(name)) ?? names[0];
   if (names.length > 1)
-    note(`Only the sheet ${first} was saved, as chosen. The file has ${names.length} sheets.`);
+    note(
+      `Only the sheet ${first} was saved, as chosen. The file has ${names.length} sheets.`,
+      'fact',
+    );
   return [first];
 }
 
@@ -85,11 +88,11 @@ function checkContent(file, names, filled, info, note) {
     throw new DC.UserError(`"${file.name}" has no cells with content${where}.`);
   }
   const empty = names.filter(name => !filled.includes(name));
-  if (empty.length) note(`Empty sheets were skipped: ${empty.join(', ')}.`);
+  if (empty.length) note(`Empty sheets were skipped: ${empty.join(', ')}.`, 'fact');
 }
 
 async function convert(file, options, ctx, many) {
-  const note = text => O.note(ctx, file, text, many);
+  const note = (text, kind) => O.note(ctx, file, text, many, kind);
   await O.step(ctx, 0.1, 'Reading the workbook…');
   const E = await O.engine();
   const X = await O.sheetjs();
@@ -144,7 +147,6 @@ DC.tool({
   desc: 'Turn Excel sheets into CSV, JSON or HTML',
   keywords: 'xlsx xls ods csv json html export data sheet',
   action: 'Convert',
-  long: 'Saves the sheets of a workbook as CSV, JSON or an HTML table. Arabic and Urdu stay readable in Excel.',
   accept: ['xlsx', 'xls', 'ods'],
   options: [
     {
@@ -168,7 +170,7 @@ DC.tool({
         ['first', 'First only'],
         ['named', 'By name'],
       ],
-      help: 'CSV gets one file per sheet.',
+      help: 'Every sheet becomes a CSV file of its own.',
     },
     {
       id: 'names',
@@ -189,7 +191,7 @@ DC.tool({
         ['plain', 'Plain values'],
       ],
       show: options => options.format !== 'html',
-      help: 'Plain values write 1234.5 instead of 1,234.50 and dates as 2026-01-31.',
+      help: 'Plain values look like 1234.5 and 2026-01-31.',
     },
     {
       id: 'delimiter',
@@ -202,15 +204,17 @@ DC.tool({
         ['tab', 'Tab'],
         ['pipe', 'Vertical bar'],
       ],
+      more: true,
       show: options => options.format === 'csv',
     },
     {
       id: 'bom',
       type: 'check',
-      label: 'Open correctly in Excel',
+      label: 'Mark the file for Excel',
       def: true,
+      more: true,
       show: options => options.format === 'csv',
-      help: 'Adds a mark that makes Excel read Arabic and Urdu correctly. Turn it off if another program shows odd signs at the start.',
+      help: 'Excel needs it for accents, Arabic and Urdu. Turn it off if another program shows odd signs at the start.',
     },
   ],
   run: (files, options, ctx) =>
