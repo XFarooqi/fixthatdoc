@@ -32,7 +32,7 @@ function gather(files, outcomes, ctx) {
   const results = outcomes.flatMap(outcome => outcome.results);
   const problems = outcomes.map(outcome => outcome.problem);
   if (!results.length && problems.some(Boolean)) throw problems.find(Boolean);
-  for (const outcome of outcomes) outcome.notes.forEach(text => ctx.note(text));
+  for (const outcome of outcomes) outcome.notes.forEach(note => ctx.note(...note));
   for (const [index, problem] of problems.entries()) {
     if (!problem) continue;
     const { name } = files[index];
@@ -67,7 +67,7 @@ I.each = async (files, ctx, work, { skipBad = true } = {}) => {
     if (failure) return;
     const outcome = (outcomes[index] = { results: [], notes: [], problem: null });
     const fileCtx = Object.assign(Object.create(ctx), {
-      note: text => outcome.notes.push(text),
+      note: (...note) => outcome.notes.push(note),
       progress: (part, text) => {
         parts[index] = part || 0;
         report(text);

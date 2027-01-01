@@ -36,7 +36,7 @@ DC.tool({
   long: 'Makes one slide per page. The text becomes editable text boxes. Pictures, charts and lines become one background picture behind them.',
   action: 'Convert to PowerPoint',
   accept: ['pdf'],
-  options: [O.pagesOption],
+  options: [DC.pagesOption],
   run: (files, options, ctx) =>
     O.each(files, ctx, (file, fileCtx, many) => convert(file, options, fileCtx, many)),
 });

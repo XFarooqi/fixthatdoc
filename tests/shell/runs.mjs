@@ -47,7 +47,66 @@ suite(check => {
     await run(page);
     await release(page, 'run');
     await finished(page);
-    assert.equal(await focused(page), 'Result');
+    assert.equal(await focused(page), 'Your 2 files are ready');
+  });
+
+  check('warnings stand out, and what is only good to know stands below', async ({ page }) => {
+    await declareFake(page);
+    await page.evaluate(() => {
+      const tool = DC.tools.get('fake');
+      const { run: runFake } = tool;
+      tool.run = (files, options, ctx) => {
+        ctx.note('A page is missing.');
+        ctx.note('The place was removed.', 'fact');
+        ctx.note('Said twice.', 'fact');
+        ctx.note('Said twice.');
+        return runFake(files, options, ctx);
+      };
+    });
+    await open(page, 'fake');
+    await add(page, photo('a.png'));
+    await run(page);
+    await finished(page);
+    assert.equal(await focused(page), 'Your file is ready');
+    const shown = selector => page.locator('.results ' + selector).allInnerTexts();
+    assert.deepEqual(await shown('.msg.warn li'), ['A page is missing.', 'Said twice.']);
+    assert.deepEqual(await shown('.facts'), ['The place was removed.']);
+    assert.deepEqual(await shown('.msg.ok'), []);
+  });
+
+  check('four other tools are offered for a result, and the rest on request', async ({ page }) => {
+    await declareFake(page);
+    await open(page, 'fake');
+    await add(page, photo('a.png'));
+    await run(page);
+    await finished(page);
+    const offered = () => page.locator('.next .btn').count();
+    assert.equal(await offered(), 4);
+    await page.click('.next button:has-text("More tools")');
+    assert.ok((await offered()) > 4);
+    assert.equal(await focused(page), await page.locator('.next .btn').nth(4).innerText());
+  });
+
+  check('options that few people need are folded up until one is changed', async ({ page }) => {
+    await declareFake(page, {
+      options: [
+        { id: 'size', type: 'number', label: 'Size', def: 5 },
+        { id: 'edge', type: 'number', label: 'Edge', def: 1, more: true },
+        { id: 'joined', type: 'check', label: 'Join them', def: false },
+      ],
+    });
+    await page.evaluate(() => {
+      const joined = DC.tools.get('fake').options.at(-1);
+      joined.show = (options, files) => files.length > 1;
+    });
+    await open(page, 'fake');
+    await add(page, photo('a.png'));
+    const isVisible = label => page.getByLabel(label).isVisible();
+    assert.deepEqual([await isVisible('Edge'), await isVisible('Join them')], [false, false]);
+    await page.click('.rare summary');
+    await page.getByLabel('Edge').fill('2');
+    await add(page, photo('b.png')); // draws the form again
+    assert.deepEqual([await isVisible('Edge'), await isVisible('Join them')], [true, true]);
   });
 
   check('a real tool can be stopped and started again', async ({ page }) => {
@@ -251,14 +310,15 @@ suite(check => {
         async ([from, to]) => {
           const file = await DC.Src.from(new File(['%PDF-1.4' + ' '.repeat(from - 8)], 'a.pdf'));
           const shown = new DC.Results({ tool: DC.tools.get('compress-pdf') });
-          await shown.show([{ name: 'b.pdf', blob: new Blob(['x'.repeat(to)]) }], [], [file]);
+          const nothing = { notes: [], facts: new Set() };
+          await shown.show([{ name: 'b.pdf', blob: new Blob(['x'.repeat(to)]) }], nothing, [file]);
           return shown.root.querySelector('.msg.ok').textContent;
         },
         [before, after],
       );
     assert.equal(await summary(20480, 10240), '20.0 KB to 10.0 KB, 50% smaller');
     assert.match(await summary(20480, 20470), /^Less than 1% smaller/);
-    assert.equal(await summary(10240, 20480), 'Done. 10.0 KB to 20.0 KB.');
+    assert.equal(await summary(10240, 20480), '10.0 KB to 20.0 KB');
   });
 
   check(

@@ -5,14 +5,17 @@ const { el, icon } = DC;
 
 const MAX_SHOWN = 200;
 
+const NEXT_SHOWN = 4; // the others are behind a button
+
+// The ones that are needed most come first.
 const NEXT_TOOLS = {
   pdf: [
     'compress-pdf',
     'merge-pdf',
+    'sign-pdf',
+    'protect-pdf',
     'organize-pdf',
     'watermark-pdf',
-    'protect-pdf',
-    'sign-pdf',
     'pdf-to-image',
     'pdf-to-word',
   ],
@@ -74,18 +77,17 @@ async function sameAsBefore(results, files) {
   return true;
 }
 
-async function summary(tool, results, files) {
+/** How much space was saved, for tools that are used for it. */
+async function savedSpace(tool, results, files) {
   const before = files.reduce((sum, file) => sum + file.size, 0);
   const after = results.reduce((sum, result) => sum + result.blob.size, 0);
-  if (!tool.forSize || !before) return 'Done';
+  if (!tool.forSize || !before) return '';
   const sizes = DC.size(before) + ' to ' + DC.size(after);
   const saved = Math.round((1 - after / before) * 100);
   if (saved > 0) return sizes + ', ' + saved + '% smaller';
   if (await sameAsBefore(results, files))
     return 'Already as small as it can go without more loss. You have the original back.';
-  return after < before
-    ? 'Less than 1% smaller. The files were already small.'
-    : 'Done. ' + sizes + '.';
+  return after < before ? 'Less than 1% smaller. The files were already small.' : sizes;
 }
 
 DC.Results = class {
@@ -113,24 +115,31 @@ DC.Results = class {
     if (this.outdated) this.outdated.hidden = false;
   }
 
-  async show(results, notes, files) {
+  /** notes and facts: from the context of the run. */
+  async show(results, { notes, facts }, files) {
     const named = DC.uniqueNames(results);
-    const done = await summary(this.tool, named, files);
+    const saved = await savedSpace(this.tool, named, files);
+    const warnings = notes.filter(text => !facts.has(text));
     this.clear();
+    DC.hideToast(); // it was about the work before
     this.notSaved = new Set(named);
     this.outdated = el(
       'div',
       { class: 'msg warn', hidden: true },
       'You changed something. These results were made before that.',
     );
-    const heading = el('h2', { tabIndex: -1 }, 'Result');
+    const heading = el(
+      'h2',
+      { tabIndex: -1 },
+      named.length > 1 ? 'Your ' + named.length + ' files are ready' : 'Your file is ready',
+    );
     const zips = named.length > 1 ? DC.zipGroups(named) : [];
     this.root.replaceChildren(
       ...[
         heading,
         this.outdated,
-        el('div', { class: 'msg ok' }, done),
-        notes.length && el('div', { class: 'msg warn' }, DC.bullets(notes)),
+        saved && el('div', { class: 'msg ok' }, saved),
+        warnings.length && el('div', { class: 'msg warn' }, DC.bullets(warnings)),
         zips.length > 0 &&
           el(
             'div',
@@ -153,7 +162,8 @@ DC.Results = class {
             { class: 'lead' },
             'Showing the first ' + MAX_SHOWN + ' of ' + named.length + '. The ZIP has all of them.',
           ),
-        ...this.nextSteps(named),
+        facts.size > 0 && el('div', { class: 'facts' }, DC.bullets([...facts])),
+        this.nextSteps(named),
       ].filter(Boolean),
     );
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,7 +230,7 @@ DC.Results = class {
 
   nextSteps(results) {
     const tools = nextTools(this.tool, results);
-    if (!tools.length) return [];
+    if (!tools.length) return null;
     const button = tool =>
       el(
         'button',
@@ -236,9 +246,25 @@ DC.Results = class {
         icon(tool.icon),
         tool.name,
       );
-    return [
-      el('h2', {}, `Use ${results.length > 1 ? 'these results' : 'this result'} in another tool`),
-      el('div', { class: 'bar' }, tools.map(button)),
-    ];
+    const others = tools.slice(NEXT_SHOWN).map(button);
+    const more = el(
+      'button',
+      {
+        type: 'button',
+        class: 'link',
+        onclick: () => {
+          more.replaceWith(...others);
+          others[0].focus();
+        },
+      },
+      'More tools',
+    );
+    return el(
+      'div',
+      { class: 'bar next' },
+      el('h2', {}, `Use ${results.length > 1 ? 'them' : 'it'} in`),
+      tools.slice(0, NEXT_SHOWN).map(button),
+      others.length > 0 && more,
+    );
   }
 };

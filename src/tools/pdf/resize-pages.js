@@ -95,7 +95,7 @@ P.tool({
       max: 100,
       show: o => o.scale === 'fit',
     },
-    P.pagesOption,
+    DC.pagesOption,
   ],
   view: (host, files, api) => P.stepPreview(host, files, api, fewOne, sizeStep),
   async run([f], o, ctx) {

@@ -25,7 +25,7 @@ DC.tool({
   action: 'Convert to Word',
   accept: ['pdf'],
   options: [
-    O.pagesOption,
+    DC.pagesOption,
     { id: 'breaks', type: 'check', label: 'Start each page on a new page', def: true },
   ],
   run: (files, options, ctx) =>

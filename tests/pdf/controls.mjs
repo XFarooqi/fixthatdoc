@@ -40,7 +40,7 @@ function useNextControl(used) {
   const isShown = node => node && node.getClientRects().length > 0;
   const nameOf = node =>
     (node.ariaLabel || node.textContent || node.labels?.[0]?.textContent || node.id).trim();
-  const kinds = ['button', 'input[type=radio]', 'input[type=checkbox]', 'select'];
+  const kinds = ['summary', 'button', 'input[type=radio]', 'input[type=checkbox]', 'select'];
   for (const node of document.querySelectorAll(kinds.map(kind => 'main ' + kind).join())) {
     const name = nameOf(node);
     if (node.disabled || node.matches('.wide, .res *') || isLeftOut.test(name)) continue;

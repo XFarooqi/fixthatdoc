@@ -106,7 +106,7 @@ P.tool({
       label: 'Pages to number',
       def: '',
       placeholder: 'All pages',
-      help: `To skip a cover: 2-last. ${P.RANGE}`,
+      help: `To skip a cover: 2-last. ${DC.PAGES_HELP}`,
     },
     {
       id: 'go',

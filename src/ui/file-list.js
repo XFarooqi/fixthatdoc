@@ -30,13 +30,18 @@ const iconButton = (name, label, action, attributes) =>
     icon(name),
   );
 
-/** move(from, to) and remove(index) change the list. roles are labels such as "Front" and "Back". */
-DC.fileList = ({ files, roles = [], sortable, move, remove }) => {
-  const canMove = sortable && files.length > 1;
+/**
+ * move(from, to) and remove(index) change the list. roles are labels such as "Front" and "Back".
+ * button: one that belongs to the files and stands in the last row.
+ */
+DC.fileList = ({ files, roles = [], sortable, move, remove, button }) => {
+  const canMove = Boolean(sortable && files.length > 1);
+  const slots = new Map();
   let dragged = null;
 
   const row = (file, i) => {
     const role = roles[i] ? roles[i] + ', ' : '';
+    const slot = el('span', { class: 'slot' });
     const item = el(
       'li',
       { draggable: canMove },
@@ -49,6 +54,7 @@ DC.fileList = ({ files, roles = [], sortable, move, remove }) => {
         el('b', { title: file.name, dir: 'auto' }, file.name),
         el('small', {}, role + DC.size(file.size)),
       ),
+      slot,
       canMove && [
         iconButton('chevron-up', 'Move ' + file.name + ' up', 'up', {
           disabled: i === 0,
@@ -59,8 +65,13 @@ DC.fileList = ({ files, roles = [], sortable, move, remove }) => {
           onclick: () => move(i, i + 1),
         }),
       ],
+      i === files.length - 1 && button,
       iconButton('x', 'Remove ' + file.name, 'remove', { onclick: () => remove(i) }),
     );
+    slots.set(file, slot);
+    // Text cannot be marked with the mouse inside of something that can be dragged.
+    slot.addEventListener('focusin', () => (item.draggable = false));
+    slot.addEventListener('focusout', () => (item.draggable = canMove));
     if (canMove) makeDraggable(item, i);
     return item;
   };
@@ -92,6 +103,8 @@ DC.fileList = ({ files, roles = [], sortable, move, remove }) => {
   };
 
   const list = el('ul', { class: 'files' }, files.map(row));
+  /** An empty place in the row of a file, for fields that an editor has for each file. */
+  list.slotOf = file => slots.get(file);
   /** Puts the keyboard focus on a button of a file, or on its Remove button when that one is off. */
   list.focusButton = (index, action) => {
     const item = list.children[DC.clamp(index, 0, files.length - 1)];

@@ -6,6 +6,19 @@ const SEPARATORS = /[,;\s\u060c\u061b]+/; // also the Arabic comma and semicolon
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 const latinDigit = digit => String(digit.charCodeAt(0) & 15);
 
+/** How to write a choice of pages, for the help of an option. */
+DC.PAGES_HELP = 'For example 1-3, 5, 8-last, odd or even.';
+
+/** The option of every tool that can leave pages out. */
+DC.pagesOption = {
+  id: 'pages',
+  type: 'text',
+  label: 'Pages',
+  def: '',
+  placeholder: 'All pages',
+  help: DC.PAGES_HELP,
+};
+
 /**
  * Reads a page choice such as "1-3, 5, last" or "odd" and returns page indexes from 0, in the order
  * written. "7-3" counts down. Pages that do not exist are an error, not something to skip.

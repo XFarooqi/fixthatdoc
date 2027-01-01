@@ -22,15 +22,7 @@ O.ocrOptions = [
       ['own', 'Another language, from your own file'],
     ],
   },
-  {
-    id: 'pages',
-    type: 'text',
-    label: 'Pages',
-    def: '',
-    placeholder: 'all, or 1-3, 5',
-    optional: true,
-    help: 'For PDF files. Leave empty for all pages.',
-  },
+  { ...DC.pagesOption, show: (_, files) => files.some(({ kind }) => kind === 'pdf') },
 ];
 
 const isGzip = data => data[0] === 0x1f && data[1] === 0x8b;

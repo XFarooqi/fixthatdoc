@@ -241,7 +241,7 @@ P.tool({
       show: isCustom,
       help: 'Under works only where the page has no background of its own. Scans always have one.',
     },
-    P.pagesOption,
+    DC.pagesOption,
     {
       id: 'hard',
       type: 'check',

@@ -179,16 +179,28 @@ const BUILDERS = {
   color: line,
 };
 
+/** The options that few people need, folded up. What has been changed is never out of sight. */
+const folded = (fields, values) =>
+  el(
+    'details',
+    { class: 'rare', open: fields.some(({ option: { id, def } }) => values[id] !== def) },
+    el('summary', {}, 'More options'),
+    fields.map(({ node }) => node),
+  );
+
 /**
  * A form for tool.options. It writes what the user enters into `values` and then calls onchange(id).
  * The returned element has a method set(id, value), with which an editor can change an option itself,
  * and in `paste` the field of an option that stands in for a file.
  */
-DC.form = (tool, values, onchange) => {
+DC.form = (tool, values, onchange, files = []) => {
   const fields = new Map();
+  let fold = null;
   const showFitting = () => {
     for (const { option, node } of fields.values())
-      node.hidden = Boolean(option.show && !option.show(values));
+      node.hidden = !DC.isShown(option, values, files);
+    if (fold)
+      fold.hidden = [...fields.values()].every(({ option, node }) => !option.more || node.hidden);
   };
   for (const option of tool.options) {
     const change = value => {
@@ -200,10 +212,13 @@ DC.form = (tool, values, onchange) => {
     fields.set(option.id, { option, ...field });
   }
   const all = [...fields.values()];
+  const rare = all.filter(({ option }) => option.more);
+  if (rare.length) fold = folded(rare, values);
   const form = el(
     'div',
     { class: 'form' },
-    all.filter(({ option }) => !option.paste).map(({ node }) => node),
+    all.filter(({ option }) => !option.paste && !option.more).map(({ node }) => node),
+    fold,
   );
   // The text that stands in for a file. Its place is where the files would be.
   form.paste = all.find(({ option }) => option.paste)?.node;
@@ -211,6 +226,7 @@ DC.form = (tool, values, onchange) => {
     if (!fields.has(id)) return;
     values[id] = value;
     fields.get(id).write(value);
+    if (fields.get(id).option.more) fold.open = true;
     showFitting();
   };
   showFitting();

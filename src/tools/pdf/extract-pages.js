@@ -20,7 +20,7 @@ P.tool({
       label: 'Pages',
       def: '',
       placeholder: '1-3, 5',
-      help: `${P.RANGE} The order you type is the order in the result.`,
+      help: `${DC.PAGES_HELP} The order you type is the order in the result.`,
       required: true,
     },
     { id: 'each', type: 'check', label: 'One file for each page', def: false },

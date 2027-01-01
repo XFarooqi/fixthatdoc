@@ -108,7 +108,7 @@ P.tool({
       label: 'These pages',
       def: '',
       placeholder: '1-3, 5',
-      help: P.RANGE,
+      help: DC.PAGES_HELP,
       show: o => o.which === 'range',
     },
   ],

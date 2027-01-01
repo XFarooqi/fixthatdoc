@@ -71,7 +71,8 @@ something that can be wrong with a file, add it to `problems` there too. Words i
 the search go into `src/ui/search-words.js`. `NEXT_TOOLS` in `src/ui/results.js` says which tools the
 page offers to go on with a result.
 
-More fields, all optional: `long` (introduction on the tool's page), `action` (text of the button),
+More fields, all optional: `long` (introduction on the tool's page, until there is a file), `tip` (one
+short sentence that is needed during the work and stays), `action` (text of the button),
 `min` and `max` (number of files), `order` (the user can sort the files), `sortNames` (new files are
 sorted by name), `forSize` (it is used to save space, so the result says how much was saved), `roles`
 (what the first, second… file is, such as "Front" and "Back"), `view` (an editor, see below).
@@ -79,7 +80,8 @@ sorted by name), `forSize` (it is used to save space, so the result says how muc
 ### Options
 
 `{ id, type, label, def }` and, where they fit, `help`, `choices` (`[[value, label], …]`), `min`,
-`max`, `step`, `unit`, `placeholder`, `required`, `optional` and `show: options => boolean`.
+`max`, `step`, `unit`, `placeholder`, `required`, `optional`, `show: (options, files) => boolean` and
+`more: true` for what few people need. That is folded up under "More options".
 
 A tool that also works without a file has `min: 0` and marks the text area for a pasted text with
 `paste: true`. It stands where the files would be, as long as there are none.
@@ -96,7 +98,8 @@ because the tests call `DC.run(id, files, options)`.
   `file.encoding`. `file.stem` is the name without its ending.
 - `ctx.progress(0 … 1, text)` moves the bar. `await ctx.tick()` between two units of work lets the page
   draw and ends the run after Stop. Long work passes `ctx.signal` on.
-- `ctx.note(text)` tells the user something about the result, above all what could not be kept.
+- `ctx.note(text)` tells the user something about the result, above all what could not be kept. What is
+  only good to know is `ctx.note(text, 'fact')`: it stands in grey below the result.
 - `ctx.askPassword(name, wrong)` asks for a password and returns null when the user gives up.
 - `throw new DC.UserError('A plain sentence.')` for everything the user can understand or change.
 
@@ -112,6 +115,7 @@ has its place on the page, and `destroy()` when it is no longer needed.
 - `opts`, the current options, `set(id, value)` to change one and `onOpts(listener)` to hear of changes.
 - `changed()`: call it when the user changes something in the editor. Older results are marked then,
   and the page asks before the work is thrown away.
+- `slot(file)` is an empty place in the row of a file, for a field that the editor has for each file.
 - `alive()` is false when the editor is no longer needed. Check it after every wait.
 - `busy()` is true during a run.
 - `say(text, tone)` shows a message, `askPassword(name, wrong)` asks for a password.

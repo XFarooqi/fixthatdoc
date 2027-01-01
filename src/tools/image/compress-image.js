@@ -329,8 +329,8 @@ async function compress(file, options, ctx) {
     to: options.mode === 'lossless' || options.format === 'same' ? I.SAME[kind] : options.format,
     options,
     limit: Math.floor(options.kb * KB),
-    ctx: Object.assign(Object.create(ctx), { note: text => notes.push(text) }),
-    advise: text => ctx.note(text),
+    ctx: Object.assign(Object.create(ctx), { note: (...note) => notes.push(note) }),
+    advise: text => ctx.note(text, 'fact'),
   };
   const result = await squeeze(job);
   const reason = reasonToKeep(job, result);
@@ -339,7 +339,7 @@ async function compress(file, options, ctx) {
     const blob = DC.blob(await I.dropGps(await file.bytes(), kind, ctx), kind);
     return [{ name: I.keptName(file), blob, note: 'picture not changed' }];
   }
-  for (const note of notes) ctx.note(note);
+  for (const note of notes) ctx.note(...note);
   if (result.pages) return result.pages;
   if (options.mode === 'size') noteLimit(job, result, ctx);
   const isOtherKind = options.format === 'same' && result.kind !== kind && kind !== 'bmp';

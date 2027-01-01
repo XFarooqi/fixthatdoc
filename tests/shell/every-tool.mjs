@@ -196,10 +196,19 @@ async function save(page, name) {
   return readFileSync(await download.path());
 }
 
+/** On a phone the options are below the files, but nobody should have to look for the button. */
+async function checkButtonInSight(page) {
+  const { y, height } = await page.locator('.side .btn.wide').boundingBox();
+  const isInSight = y >= 0 && y + height <= page.viewportSize().height;
+  assert.ok(isInSight, `the button is at ${Math.round(y)} and cannot be seen`);
+}
+
 async function use(page, tool, { files, prepare, gives, says }, desk) {
   await open(page, tool);
   await add(page, ...files.map(name => file(name, desk[name])));
   await page.evaluate(() => DC.currentPage().opening);
+  await page.evaluate(() => scrollTo(0, 0));
+  await checkButtonInSight(page);
   await prepare?.(page);
   await run(page);
   await finished(page);

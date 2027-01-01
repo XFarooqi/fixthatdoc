@@ -39,7 +39,7 @@ DC.tool({
       ],
       help: 'Markdown and HTML keep headings, lists, tables and pictures. TXT is only the words.',
     },
-    O.pagesOption,
+    DC.pagesOption,
   ],
   run: (files, options, ctx) =>
     O.each(files, ctx, (file, fileCtx, many) => convert(file, options, fileCtx, many)),

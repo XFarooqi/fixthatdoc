@@ -46,7 +46,7 @@ P.tool({
       unit: '%',
       show: o => o.format !== 'png',
     },
-    P.pagesOption,
+    DC.pagesOption,
   ],
   run: (files, o, ctx) =>
     P.each(files, ctx, async (f, c) => {

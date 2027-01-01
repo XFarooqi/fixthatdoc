@@ -6,16 +6,6 @@ const O = (DC.office ||= {});
 const OPENED = 0.05; // of the progress bar
 const READ = 0.7;
 
-O.pagesOption = {
-  id: 'pages',
-  type: 'text',
-  label: 'Pages',
-  def: '',
-  placeholder: 'all, or 1-3, 5',
-  optional: true,
-  help: 'Leave empty for all pages.',
-};
-
 /** Why a whole file can be without text, by the code that the reader gives for a page. */
 const NO_TEXT = {
   scan: 'is a scan: its pages are pictures without text. Run OCR PDF first, then convert that result.',

@@ -24,7 +24,7 @@ P.tool({
       step: 1,
       help: 'Leaves out dots, lines and icons.',
     },
-    P.pagesOption,
+    DC.pagesOption,
   ],
   run: (files, o, ctx) =>
     P.each(files, ctx, async (f, c) => {

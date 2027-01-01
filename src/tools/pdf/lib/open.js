@@ -102,13 +102,18 @@ P.report = (ctx, r) => {
         .join(', ')}${
         r.renamedFields.length > 4 ? ` and ${r.renamedFields.length - 4} more` : ''
       }.`,
+      'fact',
     );
   if ((r.notes || []).some(n => /accessib/.test(n)))
     ctx.note(
-      'Accessibility tags (used by screen readers) are not kept in the new file. The text itself is.',
+      'The new file has no accessibility tags for screen readers. All text is still there.',
+      'fact',
     );
   if ((r.notes || []).some(n => /XFA/.test(n)))
-    ctx.note('The Adobe XFA layer of a form was left out. The normal form fields are kept.');
+    ctx.note(
+      'The Adobe XFA layer of a form was left out. The normal form fields are kept.',
+      'fact',
+    );
 };
 
 P.out = (name, bytes, note) => ({

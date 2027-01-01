@@ -172,7 +172,7 @@ const SENTENCES = {
 };
 
 /** Tells the user something about a file. With several files, its name stands before it. */
-O.note = (ctx, file, text, many) => ctx.note(many ? `"${file.name}": ${text}` : text);
+O.note = (ctx, file, text, many, kind) => ctx.note(many ? `"${file.name}": ${text}` : text, kind);
 
 /**
  * Tells the user what the warnings of a reader or writer mean: [{ c: code, n, names }]. `result` says where they end up:

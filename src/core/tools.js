@@ -33,12 +33,18 @@ DC.defaults = tool =>
 DC.makeCtx = (overrides = {}) => {
   const stop = new AbortController();
   const notes = [];
+  const facts = new Set();
   return {
     signal: stop.signal,
     cancel: () => stop.abort(),
     notes,
-    note(text) {
-      if (!notes.includes(text)) notes.push(text);
+    facts, // those of the notes that are only good to know
+    /** kind: 'fact' for what is good to know. Everything else is a warning and has to be read before saving. */
+    note(text, kind) {
+      const isNew = !notes.includes(text);
+      if (isNew) notes.push(text);
+      if (kind !== 'fact') facts.delete(text);
+      else if (isNew) facts.add(text);
     },
     progress() {},
     /** Lets the page draw, and ends the run when the user pressed Stop. */
@@ -117,10 +123,13 @@ DC.rejectReason = ({ name, kind }, tool) => {
   return '"' + name + '" is not a file this tool can read. It accepts ' + accepts + '.';
 };
 
+/** Is this option of any use with these files and the other options? */
+DC.isShown = (option, values, files) => !option.show || Boolean(option.show(values, files));
+
 /** Reports an option that is missing or outside its limits, instead of quietly changing it. */
-DC.checkOptions = (tool, values) => {
+DC.checkOptions = (tool, values, files = []) => {
   for (const option of tool.options) {
-    if (option.show && !option.show(values)) continue;
+    if (!DC.isShown(option, values, files)) continue;
     const value = values[option.id];
     if (option.type === 'number') checkNumber(option, value);
     else if (option.required && !String(value ?? '').trim())

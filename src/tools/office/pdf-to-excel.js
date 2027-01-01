@@ -38,7 +38,7 @@ DC.tool({
   action: 'Convert to Excel',
   accept: ['pdf'],
   options: [
-    O.pagesOption,
+    DC.pagesOption,
     {
       id: 'mode',
       type: 'seg',

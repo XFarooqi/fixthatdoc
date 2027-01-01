@@ -37,7 +37,7 @@ P.tool({
       host.append(el('p', { class: 'pdf-hint' }, 'Add the other files, then put them in order.'));
     host.append(
       list,
-      el('p', { class: 'pdf-hint' }, `Leave "Pages" empty to use the whole file. ${P.RANGE}`),
+      el('p', { class: 'pdf-hint' }, `Leave "Pages" empty to use the whole file. ${DC.PAGES_HELP}`),
     );
     for (const f of files) {
       const info = el('small', {}, f.kind === 'pdf' ? 'Reading…' : 'Picture, becomes one page');

@@ -331,7 +331,7 @@ h1 + .grid {
   position: sticky;
   top: 76px;
   padding-bottom: 0; /* .go brings its own */
-  max-height: max(340px, calc(100vh - 235px));
+  max-height: max(340px, calc(100vh - 200px));
   overflow: auto;
   scroll-padding-bottom: 100px; /* what gets the focus must not be behind the button */
 }
@@ -344,7 +344,7 @@ h1 + .grid {
   background: var(--card);
 }
 .go.more::before {
-  content: 'More options \2193';
+  content: 'More below \2193';
   position: absolute;
   inset: auto 0 100%;
   padding: 18px 0 2px;
@@ -375,9 +375,12 @@ h1 + .grid {
 .results {
   scroll-margin: 84px 0 20px; /* not under the header */
 }
+.work {
+  margin-top: 14px;
+}
 .files {
   list-style: none;
-  margin: 0;
+  margin: 0 0 12px;
   padding: 0;
   display: grid;
   gap: 8px;
@@ -414,6 +417,16 @@ h1 + .grid {
 .files .nm small {
   color: var(--mute);
 }
+.files .btn {
+  flex: none;
+}
+.btn .rest {
+  margin-left: -8px; /* no gap: it is the second half of the label */
+  white-space: pre;
+}
+.slot:empty {
+  display: none;
+}
 .thumb {
   width: 44px;
   height: 54px;
@@ -438,6 +451,34 @@ h1 + .grid {
 
 /* ---------- results ---------- */
 
+.res,
+.results > .msg,
+.facts {
+  max-width: 760px; /* so that Save is near the name */
+}
+.facts {
+  margin: 12px 0;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+.facts ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.next {
+  align-items: center;
+  margin-top: 22px;
+}
+.next h2 {
+  margin: 0 4px 0 0;
+  color: var(--mute);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.next .link {
+  padding: 8px 6px;
+  font-size: 0.9rem;
+}
 .res {
   list-style: none;
   margin: 0;
@@ -447,7 +488,6 @@ h1 + .grid {
 }
 .res li {
   display: flex;
-  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   border: 1px solid var(--line);
@@ -456,8 +496,11 @@ h1 + .grid {
   background: var(--card);
 }
 .res .nm {
-  flex: 1 1 180px;
+  flex: 1;
   min-width: 0;
+}
+.res .btn {
+  flex: none;
 }
 .res b {
   display: block;
@@ -547,12 +590,46 @@ dialog h2 {
     scroll-padding-bottom: 100px; /* here the button sticks to the window */
   }
   .work {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
+  /* Without a box of its own, the button sticks to the window as soon as there is a file. */
   .side {
+    display: contents;
+  }
+  .side .form:not(:empty) {
+    margin-top: 14px;
+    padding: 16px 16px 2px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .go {
+    z-index: 10;
+    margin: 0 calc(-1 * clamp(14px, 4vw, 36px)); /* as wide as the window */
+    padding: 10px clamp(14px, 4vw, 36px) 14px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .go.more::before {
     position: static;
-    max-height: none;
-    overflow: visible; /* so that the button sticks to the window instead */
+    display: block;
+    padding: 0 0 6px;
+    background: none;
+    line-height: 1.2;
+  }
+  .files li {
+    gap: 8px;
+  }
+  .files .btn .ico {
+    display: none;
+  }
+  /* Only for the eye. Screen readers still say all of it. */
+  .files .rest {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #toast {
+    bottom: 104px; /* above the button */
   }
   .top {
     gap: 10px;

@@ -4,18 +4,6 @@ const DC = window.DC;
 const { UserError } = DC;
 const P = (DC.pdf ||= {});
 
-/** How to write a list of pages, for the help of an option. */
-P.RANGE = 'For example 1-3, 5, 8-last. Also: odd, even.';
-
-P.pagesOption = {
-  id: 'pages',
-  type: 'text',
-  label: 'Pages',
-  def: '',
-  placeholder: 'All pages',
-  help: P.RANGE,
-};
-
 /** The pages that a text names, as numbers from 0. */
 P.pages = (text, n, what) => {
   const l = DC.parsePages(text, n, what);

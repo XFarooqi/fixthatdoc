@@ -118,7 +118,7 @@ I.addDetails = async (bytes, kind, opened, { width, height, dpi }, ctx) => {
     await I.noteLostDetails(kind, opened, ctx);
     return bytes;
   }
-  if (gps) ctx.note(GPS_GONE);
+  if (gps) ctx.note(GPS_GONE, 'fact');
   const engine = await I.engine();
   return engine.jpg.withExif(bytes, exif, { width, height, dpi });
 };
@@ -131,6 +131,7 @@ I.noteLostDetails = async (kind, { exif, gps }, ctx) => {
     ctx.note(
       `The ${gps ? 'GPS location, ' : ''}date and camera details of the photo are not stored in ` +
         `${I.LABEL[kind]} results.${gps ? '' : ' JPG keeps them.'}`,
+      'fact',
     );
 };
 
@@ -148,7 +149,7 @@ I.dropGps = async (bytes, kind, ctx) => {
   const { removed, all } = result;
   const alsoGone = `In ${I.LABEL[kind]} files this also removes the date and camera details.`;
   if (removed && ctx)
-    ctx.note(all ? 'The GPS location was removed from the result. ' + alsoGone : GPS_GONE);
+    ctx.note(all ? 'The GPS location was removed from the result. ' + alsoGone : GPS_GONE, 'fact');
   return result.bytes;
 };
 
@@ -196,6 +197,7 @@ class Writer {
       ctx.note(
         `${I.LABEL[opened.kind]} cannot be saved again here, so the result is ` +
           (this.kind === 'jpeg' ? 'a high quality JPG.' : 'a PNG.'),
+        'fact',
       );
   }
 

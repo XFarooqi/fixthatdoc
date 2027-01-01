@@ -372,6 +372,21 @@ progress {
   outline: 3px solid var(--acc);
 }
 
+/* Options that few people need. */
+.rare {
+  margin: 0 0 16px;
+  border-top: 1px solid var(--line);
+}
+.rare summary {
+  padding: 11px 0;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.rare[open] summary {
+  margin-bottom: 4px;
+}
+
 /* A password with its Show button. */
 .secret {
   display: flex;

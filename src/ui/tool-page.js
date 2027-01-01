@@ -31,6 +31,9 @@ const unlessStopped = (signal, promise) =>
     Promise.resolve(promise).then(resolve, reject);
   });
 
+const smallButton = (label, onclick, iconName) =>
+  el('button', { type: 'button', class: 'btn alt sm', onclick }, iconName && icon(iconName), label);
+
 DC.ToolPage = class {
   /** open(tool, files) opens another tool with these files. */
   constructor(tool, { open }) {
@@ -62,13 +65,14 @@ DC.ToolPage = class {
     this.messages = el('div', { class: 'messages', 'aria-live': 'polite' });
     this.progress = el('div', { class: 'prog' });
     this.body = el('div');
+    this.lead = el('p', { class: 'lead' });
     this.results = new DC.Results({ tool, onnext: open, onerror: error => this.fail(error) });
     this.root = el(
       'div',
       {},
       el('a', { class: 'back', href: '#/' }, icon('arrow-left'), 'All tools'),
       el('h1', {}, tool.name),
-      el('p', { class: 'lead' }, tool.long || tool.desc),
+      this.lead,
       this.picker,
       this.messages,
       this.body,
@@ -243,6 +247,9 @@ DC.ToolPage = class {
     this.drawing++;
     const { files, tool } = this;
     const empty = !files.length && tool.min > 0;
+    // Who has added a file knows what the tool is for. What matters during the work is in `tip`.
+    this.lead.textContent = files.length ? tool.tip || '' : tool.long || tool.desc;
+    this.lead.hidden = !this.lead.textContent;
     this.body.replaceChildren(empty ? this.dropZone() : this.workArea());
     this.opening = !empty && tool.view && files.length >= tool.min ? this.openView() : null;
   }
@@ -266,14 +273,18 @@ DC.ToolPage = class {
   workArea() {
     const { tool } = this;
     const text = tool.options.find(({ paste }) => paste);
-    this.form = DC.form(tool, this.options, id => {
-      if (id === text?.id) this.typed = this.options[id].trim() !== '';
-      this.results.markOutdated();
-      for (const listener of this.optionListeners) listener(id);
-    });
+    this.form = DC.form(
+      tool,
+      this.options,
+      id => {
+        if (id === text?.id) this.typed = this.options[id].trim() !== '';
+        this.results.markOutdated();
+        for (const listener of this.optionListeners) listener(id);
+      },
+      this.files,
+    );
     this.viewHost = el('div');
-    for (const type of ['pointerdown', 'keydown'])
-      this.viewHost.addEventListener(type, () => (this.touched = true), { capture: true });
+    this.watch(this.viewHost);
     this.left = el('div', { class: 'panel' }, this.fileArea(), this.viewHost);
     this.start = el(
       'button',
@@ -296,6 +307,13 @@ DC.ToolPage = class {
     );
   }
 
+  /** Clicks and keys in here are work of the user, who must not lose it. */
+  watch(node) {
+    for (const type of ['pointerdown', 'keydown'])
+      node.addEventListener(type, () => (this.touched = true), { capture: true });
+    return node;
+  }
+
   /** The files. For a tool that can do without, there is a place to paste a text as long as there are none. */
   fileArea() {
     const { files, tool } = this;
@@ -306,39 +324,38 @@ DC.ToolPage = class {
       sortable: tool.order,
       move: (from, to) => this.move(from, to),
       remove: index => this.remove(index),
+      button: files.length === 1 && this.pickButton(),
     });
-    return [this.list, this.listButtons()];
+    return [this.list, files.length > 1 && this.listButtons()];
   }
 
+  pickButton() {
+    const isOnlyOne = this.tool.max === 1;
+    const [label, rest] = isOnlyOne ? ['Change', ' file'] : ['Add', ' files'];
+    return smallButton(
+      [label, el('span', { class: 'rest' }, rest)], // a phone has room for the name or for the long label
+      () => this.picker.click(),
+      isOnlyOne ? 'refresh-cw' : 'plus',
+    );
+  }
+
+  /** What can be done with a list of several files. */
   listButtons() {
     const { tool, files } = this;
-    const button = (label, onclick, iconName) =>
-      el(
-        'button',
-        { type: 'button', class: 'btn alt sm', onclick },
-        iconName && icon(iconName),
-        label,
-      );
-    const replace = tool.max === 1 && files.length === 1;
-    const pick = () => this.picker.click();
     return el(
       'div',
       { class: 'bar' },
-      replace && button('Change file', pick, 'refresh-cw'),
-      files.length < tool.max &&
-        button(tool.max === 1 ? 'Choose a file' : 'Add files', pick, 'plus'),
-      files.length > 1 && [
-        tool.order &&
-          button('Sort by name', () => {
-            this.files = [...files].sort(DC.byName);
-            this.changed();
-          }),
-        button('Remove all', () => {
-          this.files = [];
+      files.length < tool.max && this.pickButton(),
+      tool.order &&
+        smallButton('Sort by name', () => {
+          this.files = [...files].sort(DC.byName);
           this.changed();
-          this.body.querySelector('button')?.focus();
         }),
-      ],
+      smallButton('Remove all', () => {
+        this.files = [];
+        this.changed();
+        this.body.querySelector('button')?.focus();
+      }),
     );
   }
 
@@ -354,6 +371,7 @@ DC.ToolPage = class {
       const view = await this.tool.view(box, this.files, {
         opts: this.options,
         set: (id, value) => this.form.set(id, value),
+        slot: file => this.watch(this.list.slotOf(file)),
         onOpts: listener => this.optionListeners.push(listener),
         changed: () => this.editorChanged(),
         say: (content, tone) => this.say(content, tone),
@@ -411,7 +429,7 @@ DC.ToolPage = class {
       const results = await this.work(job);
       this.edited = false;
       if (!this.files.length) this.typed = false; // with files the text was not used
-      if (!this.closed) await this.results.show(results, job.notes, this.files);
+      if (!this.closed) await this.results.show(results, job, this.files);
     } catch (error) {
       if (!this.closed) this.fail(error);
     } finally {
@@ -423,7 +441,7 @@ DC.ToolPage = class {
 
   async work(job) {
     const { tool } = this;
-    DC.checkOptions(tool, this.options);
+    DC.checkOptions(tool, this.options, this.files);
     const opened = await unlessStopped(job.signal, this.opening); // the editor may still be loading
     if (opened === false && this.edited)
       throw new DC.UserError(

@@ -21,7 +21,7 @@ P.tool({
       label: 'Pages to remove',
       def: '',
       placeholder: '2, 4-6',
-      help: P.RANGE,
+      help: DC.PAGES_HELP,
       required: true,
     },
   ],

@@ -17,6 +17,11 @@ DC.toast = text => {
   toastTimer = setTimeout(hideToast, 2000 + text.length * 50);
 };
 
+DC.hideToast = () => {
+  clearTimeout(toastTimer);
+  hideToast();
+};
+
 function hideToast() {
   toast.classList.remove('on');
   // Once it has faded it must not be found by a screen reader either.
