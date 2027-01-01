@@ -12,7 +12,7 @@ const WITHOUT_LOSS = 'no quality loss'; // lib/pack-to-size.js says the same
  *   file, name (in quotes), bytes, kind, to (the kind of the result), options, limit (bytes), ctx
  *   opened, pictures (smaller already when the user wants that), isResized: once the file is decoded
  * A way returns { bytes, kind, how, width, height }, for a size in KB also { isMet, isPoor }. Or { same: reason } when the
- * file cannot be made smaller, or { pages } when it becomes several files.
+ * file cannot be made smaller, with isFine when it is small enough, or { pages } when it becomes several files.
  */
 
 const isTooLarge = ({ width, height }, { mode, side }) =>
@@ -98,7 +98,7 @@ async function asPng(job) {
   const leastLikeness = 38 - (100 - options.quality) * 0.12; // decibels (PSNR)
   const isAlike = choices.exact || choices.psnr >= leastLikeness;
   const isReduced = isByQuality && choices.small && isAlike;
-  if (kind === 'bmp') ctx.note('BMP has no compression, so the result is a PNG.');
+  if (kind === 'bmp') ctx.note('BMP has no compression, so the result is a PNG.', 'fact');
   const reduced = { kind: 'png', how: 'reduced to 256 colours', ...size };
   if (isReduced && !choices.exact) return withDetails(job, { bytes: choices.small, ...reduced });
 
@@ -228,7 +228,7 @@ async function withoutDecoding(job) {
       };
   }
   if (mode === 'size' && bytes.length <= limit && to === kind && !side)
-    return { same: `${name} is already under ${kb} KB, so it was left as it was.` };
+    return { same: `${name} is already under ${kb} KB, so it was left as it was.`, isFine: true };
   if (mode !== 'lossless') return null;
   if (['heic', 'avif'].includes(kind))
     return { same: `${name}: ${I.LABEL[kind]} cannot be made smaller without loss.` };
@@ -280,19 +280,22 @@ async function squeeze(job) {
 
 /* ---------- the result ---------- */
 
-/** Why the original is better than the result, or null. */
+/** Why the original is better than the result, as { same, isFine }, or null. */
 function reasonToKeep({ file, name, kind }, result) {
-  if (result.same) return result.same;
+  if (result.same) return result;
   const label = I.LABEL[result.kind];
   if (result.pages) {
     const bytes = result.pages.reduce((sum, { blob }) => sum + blob.size, 0);
     if (bytes < file.size) return null;
-    return `${name} is already smaller than its pages would be as ${label} files.`;
+    const same = `${name} is already smaller than its pages would be as ${label} files.`;
+    return { same, isFine: true };
   }
   if (result.bytes.length < file.size) return null;
-  return result.kind === kind
-    ? `${name} is already as small as it gets with these settings.`
-    : `${name} is already smaller than a ${label} with these settings would be, so it was not converted.`;
+  const same =
+    result.kind === kind
+      ? `${name} is already as small as it gets with these settings.`
+      : `${name} is already smaller than a ${label} with these settings would be, so it was not converted.`;
+  return { same, isFine: true };
 }
 
 function noteLimit({ name, limit, options: { kb, shrink: canShrink } }, result, ctx) {
@@ -309,14 +312,15 @@ function noteLimit({ name, limit, options: { kb, shrink: canShrink } }, result, 
     );
 }
 
-function describe({ bytes, how, width, height }, file) {
+/** isAlone: what was saved stands above the results already. */
+function describe({ bytes, how, width, height }, file, isAlone) {
   const saved = Math.max(1, Math.round((1 - bytes.length / file.size) * 100));
-  const size = width ? `, ${width} x ${height} pixels` : '';
-  return `${saved}% smaller, ${how}${size}`;
+  const size = width && `${width} x ${height} pixels`;
+  return [!isAlone && `${saved}% smaller`, how, size].filter(Boolean).join(', ');
 }
 
 /** The results for one file. It is never larger than before. */
-async function compress(file, options, ctx) {
+async function compress(file, options, ctx, isAlone = false) {
   const { kind } = file;
   const bytes = await file.bytes();
   await I.checkComplete(file, bytes, ctx);
@@ -335,7 +339,7 @@ async function compress(file, options, ctx) {
   const result = await squeeze(job);
   const reason = reasonToKeep(job, result);
   if (reason) {
-    ctx.note(reason);
+    ctx.note(reason.same, reason.isFine && 'fact');
     const blob = DC.blob(await I.dropGps(await file.bytes(), kind, ctx), kind);
     return [{ name: I.keptName(file), blob, note: 'picture not changed' }];
   }
@@ -351,7 +355,7 @@ async function compress(file, options, ctx) {
     {
       name: `${file.stem}-compressed.${DC.ext(result.kind)}`,
       blob: DC.blob(result.bytes, result.kind),
-      note: describe(result, file),
+      note: describe(result, file, isAlone),
     },
   ];
 }
@@ -403,7 +407,7 @@ DC.tool({
   name: 'Compress image',
   forSize: true, // the result tells how much was saved
   icon: 'minimize-2',
-  desc: 'Smaller JPG, PNG, WebP and GIF files, by quality, to a size in KB or without any loss',
+  desc: 'Smaller JPG, PNG, WebP and GIF files, by quality or to a size in KB',
   keywords: 'reduce size kb mb shrink optimise optimize smaller photo heic email upload',
   accept: ['jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'heic', 'avif'],
   action: 'Compress',
@@ -427,7 +431,7 @@ DC.tool({
       min: 30,
       max: 95,
       show: options => options.mode === 'quality',
-      help: '75 to 85 looks the same as the original on a screen.',
+      help: '75 to 85 looks like the original on a screen.',
     },
     {
       id: 'kb',
@@ -445,7 +449,7 @@ DC.tool({
       label: 'Allow fewer pixels if needed',
       def: true,
       show: isBySize,
-      help: 'Used only when the quality would become poor. Camera details are left out to save space.',
+      help: 'Only when the quality would become poor. Camera details are left out.',
     },
     {
       id: 'format',
@@ -482,5 +486,5 @@ DC.tool({
   ],
   view,
   run: (files, options, ctx) =>
-    I.each(files, ctx, (file, _, fileCtx) => compress(file, options, fileCtx)),
+    I.each(files, ctx, (file, _, fileCtx) => compress(file, options, fileCtx, files.length === 1)),
 });

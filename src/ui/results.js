@@ -77,8 +77,8 @@ async function sameAsBefore(results, files) {
   return true;
 }
 
-/** How much space was saved, for tools that are used for it. */
-async function savedSpace(tool, results, files) {
+/** How much space was saved, for tools that are used for it. Notes say why a file is as large as before. */
+async function savedSpace(tool, results, files, notes) {
   const before = files.reduce((sum, file) => sum + file.size, 0);
   const after = results.reduce((sum, result) => sum + result.blob.size, 0);
   if (!tool.forSize || !before) return '';
@@ -86,7 +86,7 @@ async function savedSpace(tool, results, files) {
   const saved = Math.round((1 - after / before) * 100);
   if (saved > 0) return sizes + ', ' + saved + '% smaller';
   if (await sameAsBefore(results, files))
-    return 'Already as small as it can go without more loss. You have the original back.';
+    return notes.length ? '' : 'Already as small as it can go. You have the original back.';
   return after < before ? 'Less than 1% smaller. The files were already small.' : sizes;
 }
 
@@ -118,7 +118,7 @@ DC.Results = class {
   /** notes and facts: from the context of the run. */
   async show(results, { notes, facts }, files) {
     const named = DC.uniqueNames(results);
-    const saved = await savedSpace(this.tool, named, files);
+    const saved = await savedSpace(this.tool, named, files, notes);
     const warnings = notes.filter(text => !facts.has(text));
     this.clear();
     DC.hideToast(); // it was about the work before

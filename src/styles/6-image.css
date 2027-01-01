@@ -49,6 +49,16 @@
   background: var(--bg);
 }
 
+.im-exact {
+  margin-top: 12px;
+}
+.im-exact summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--mute);
+}
+
 /* The properties of an object in the photo editor. */
 .im-props {
   border: 1px solid var(--line);

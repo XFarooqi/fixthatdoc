@@ -26,6 +26,8 @@ async function showsPicture(page, number, of) {
 /** Waits until the box is there, then types where it is. */
 async function cut(page, { left, top, width, height }) {
   await page.locator('.st-box').waitFor();
+  if (!(await page.getByLabel('Width (px)').isVisible()))
+    await page.getByText('Set the frame in numbers').click();
   const numbers = { Width: width, Height: height, Left: left, Top: top };
   for (const [name, value] of Object.entries(numbers)) {
     const field = page.getByLabel(name + ' (px)');
@@ -323,6 +325,27 @@ suite(check => {
     await run(page);
     await page.locator('.messages').getByText('"broken.png" could not be read').waitFor();
     assert.equal(await page.locator('.res li').count(), 0);
+  });
+
+  check('a photo for a form says that it fits the limit', async ({ page }) => {
+    await open(page, 'target-image');
+    await add(page, A);
+    assert.equal(await page.getByLabel('Width (px)').isVisible(), false);
+    await run(page);
+    await page.locator('.res').getByText('350 x 450 pixels, fits the limit of 100 KB').waitFor();
+    assert.equal(await page.locator('.msg.ok').count(), 0);
+  });
+
+  check('the sizes of a single file are shown once, of several for each', async ({ page }) => {
+    await open(page, 'compress-image');
+    await add(page, A);
+    await run(page);
+    await page.locator('.msg.ok').getByText('% smaller').waitFor();
+    assert.doesNotMatch(await page.locator('.res').innerText(), /% smaller/);
+    await add(page, B);
+    await run(page);
+    await page.locator('.res li').nth(1).waitFor();
+    assert.match(await page.locator('.res li').nth(1).innerText(), /% smaller/);
   });
 
   check('the caption follows the size that a form asks for', async ({ page }) => {

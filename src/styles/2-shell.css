@@ -417,6 +417,9 @@ h1 + .grid {
 .files .nm small {
   color: var(--mute);
 }
+.files .size {
+  white-space: nowrap;
+}
 .files .btn {
   flex: none;
 }

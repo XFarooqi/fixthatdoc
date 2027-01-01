@@ -77,7 +77,10 @@ I.cropEditor = async (host, files, api, { key, shape, text, start }) => {
   }
 
   const fields = NAMES.map((name, field) => el('label', {}, name + ' (px)', inputs[field]));
-  host.append(el('div', { class: 'im-num' }, fields));
+  const summary = el('summary', {}, 'Set the frame in numbers');
+  host.append(
+    el('details', { class: 'im-exact' }, summary, el('div', { class: 'im-num' }, fields)),
+  );
   await editor.ready();
   return {
     data: async () => ({ rects: await editor.rects() }),

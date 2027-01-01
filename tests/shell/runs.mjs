@@ -305,20 +305,23 @@ suite(check => {
   });
 
   check('how much smaller a file became', async ({ page }) => {
-    const summary = (before, after) =>
+    const summary = (before, after, note) =>
       page.evaluate(
-        async ([from, to]) => {
+        async ([from, to, text]) => {
           const file = await DC.Src.from(new File(['%PDF-1.4' + ' '.repeat(from - 8)], 'a.pdf'));
           const shown = new DC.Results({ tool: DC.tools.get('compress-pdf') });
-          const nothing = { notes: [], facts: new Set() };
-          await shown.show([{ name: 'b.pdf', blob: new Blob(['x'.repeat(to)]) }], nothing, [file]);
-          return shown.root.querySelector('.msg.ok').textContent;
+          const said = { notes: text ? [text] : [], facts: new Set() };
+          const blob = from === to ? file.file : new Blob(['x'.repeat(to)]);
+          await shown.show([{ name: 'b.pdf', blob }], said, [file]);
+          return shown.root.querySelector('.msg.ok')?.textContent;
         },
-        [before, after],
+        [before, after, note],
       );
     assert.equal(await summary(20480, 10240), '20.0 KB to 10.0 KB, 50% smaller');
     assert.match(await summary(20480, 20470), /^Less than 1% smaller/);
     assert.equal(await summary(10240, 20480), '10.0 KB to 20.0 KB');
+    assert.match(await summary(10240, 10240), /^Already as small as it can go/);
+    assert.equal(await summary(10240, 10240, 'The reason.'), undefined, 'said twice');
   });
 
   check(

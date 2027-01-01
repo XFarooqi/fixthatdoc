@@ -66,11 +66,6 @@ function noteLimits(file, result, { w, h, max }, least, ctx) {
     );
 }
 
-function describe({ lossless, quality, colors }) {
-  if (quality && !lossless) return 'quality ' + quality;
-  return colors ? colors + ' colours' : 'no quality loss';
-}
-
 async function makeFile(file, box, options, ctx) {
   const { w, h, dpi, format } = options;
   const { most, least } = limitsOf(options);
@@ -89,7 +84,7 @@ async function makeFile(file, box, options, ctx) {
   return {
     name: `${file.stem}-${w}x${h}.${DC.ext(format)}`,
     blob: DC.blob(result.bytes, format),
-    note: `${w} x ${h} pixels, ${describe(result)}`,
+    note: `${w} x ${h} pixels` + (result.met ? `, fits the limit of ${options.max} KB` : ''),
   };
 }
 
@@ -115,15 +110,14 @@ function view(host, files, api) {
 DC.tool({
   id: 'target-image',
   name: 'Photo for online forms',
-  forSize: true, // the result tells how much was saved
   exact: true,
   icon: 'target',
   desc: 'Exact width and height in pixels and a largest size in KB, as forms and portals demand',
   keywords:
     'exact kb pixels resize upload portal form visa job application signature 20kb 50kb 100kb limit dimensions',
-  long: 'Give the numbers the form asks for. The result has exactly these pixels and stays under the size limit.',
+  long: 'Type the numbers that the form asks for. The photo gets exactly these pixels and stays under the size limit.',
   accept: ['image'],
-  action: 'Make the file',
+  action: 'Create photo',
   options: [
     { id: 'w', type: 'number', label: 'Width in pixels', def: 350, min: 8, max: 10000, step: 1 },
     { id: 'h', type: 'number', label: 'Height in pixels', def: 450, min: 8, max: 10000, step: 1 },
@@ -145,6 +139,7 @@ DC.tool({
       max: 50000,
       step: 1,
       optional: true,
+      more: true,
       help: 'Only if the form has a lower limit too.',
     },
     {
@@ -182,6 +177,7 @@ DC.tool({
       min: 10,
       max: 2400,
       step: 1,
+      more: true,
     },
   ],
   view,

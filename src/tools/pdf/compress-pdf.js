@@ -73,12 +73,12 @@ P.tool({
         [200, '200 dpi, sharp'],
       ],
       show: o => o.level === 'raster',
-      help: 'Every page becomes one picture. Text can no longer be selected, searched or read aloud, and form fields are gone.',
+      help: 'Every page becomes a picture. Text can no longer be selected, and form fields are gone.',
     },
     {
       id: 'gray',
       type: 'check',
-      label: 'Black and white',
+      label: 'Greyscale',
       def: false,
       show: o => o.level === 'raster',
     },
@@ -115,7 +115,10 @@ P.tool({
         if (o.level === 'target' && !(targetBytes > 0))
           throw new UserError('Enter the size you need.');
         if (targetBytes && f.size <= targetBytes && !o.strip) {
-          ctx.note(`${who}This file is already below ${typedLimit}, so it was not changed.`);
+          ctx.note(
+            `${who}This file is already below ${typedLimit}, so it was not changed.`,
+            'fact',
+          );
           return { name: f.name, blob: DC.blob(f.file, 'pdf'), note: 'Unchanged' };
         }
         c.progress(0.02, 'Looking at pictures');
@@ -144,6 +147,7 @@ P.tool({
           `${who}Already as small as it can get this way, so you have the original back.${
             o.strip ? ' Its details were not removed. Use PDF properties for that.' : ''
           }`,
+          o.strip ? undefined : 'fact',
         );
         return { name: f.name, blob: DC.blob(f.file, 'pdf'), note: 'Unchanged' };
       }
@@ -157,7 +161,10 @@ P.tool({
       if (o.level === 'raster')
         ctx.note(
           'Every page is now a picture. Its text can no longer be selected, searched or read aloud.',
+          'fact',
         );
-      return P.out(`${f.stem}-compressed`, out, `${DC.size(f.size)} to ${DC.size(out.length)}`);
+      // The sizes of a single file stand above the results already.
+      const sizes = files.length > 1 ? `before ${DC.size(f.size)}` : '';
+      return P.out(`${f.stem}-compressed`, out, sizes);
     }),
 });
