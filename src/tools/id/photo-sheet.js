@@ -13,6 +13,7 @@ const SHEETS = {
   a4: I.PAPER.a4,
   letter: I.PAPER.letter,
 };
+const PAPER = { '4x6': '4 x 6 inch paper', '5x7': '5 x 7 inch paper', a4: 'A4', letter: 'Letter' };
 const PREVIEW_SIDE = 900; // pixels
 
 /** How many photos fit on a sheet of this shape. */
@@ -90,7 +91,7 @@ async function cutToShape(picture, photo, ctx) {
       'Your photo has a different shape, so its edges were cut off evenly. Use Passport photo first to choose the part you want.',
     );
   if (region.w < width * 0.97)
-    ctx.note('Your photo has fewer pixels than 300 dpi needs at this size and may look soft.');
+    ctx.note('Your photo has too few pixels for this size and may look soft in print.');
   const cut = await I.finalJob('resize', [picture, width, height, { region }], ctx);
   return I.hasAlpha(cut) ? I.finalJob('ops.flatten', [cut, [255, 255, 255]], ctx) : cut;
 }
@@ -119,7 +120,7 @@ async function asPdf(picture, photo, sheets, { W, H }, { lines }, ctx) {
 }
 
 /** A JPG for each sheet. Full sheets are all the same, so they are made once. */
-async function asPictures(picture, photo, sheets, layout, { lines }, ctx) {
+async function asPictures(picture, photo, sheets, layout, { lines, sheet: paper }, ctx) {
   const made = new Map(); // number of photos on a sheet -> its file
   const paint = async places => {
     const options = { photo, dpi: DPI, cutLines: lines };
@@ -139,7 +140,7 @@ async function asPictures(picture, photo, sheets, layout, { lines }, ctx) {
     results.push({
       number: sheets.length > 1 ? '-' + (index + 1) : '',
       blob: made.get(photos),
-      note: `${DC.plural(photos, 'photo')}, prints at ${I.inMm(layout.W, layout.H)} mm`,
+      note: `${DC.plural(photos, 'photo')} on ${PAPER[paper]}`,
     });
     await ctx.tick();
   }
@@ -165,12 +166,16 @@ async function run([file], options, ctx) {
     layout.pos.slice(0, total - index * layout.n),
   );
   const name = src.stem + '-sheet';
+  ctx.note(
+    'Print at 100% size, with "fit to page" switched off. Otherwise the photos get another size.',
+    'fact',
+  );
   if (format === 'pdf')
     return [
       {
         name: name + '.pdf',
         blob: await asPdf(picture, photo, sheets, layout, options, ctx),
-        note: `${DC.plural(total, 'photo')} on ${DC.plural(sheets.length, 'sheet')}`,
+        note: `${DC.plural(total, 'photo')}, ${DC.plural(sheets.length, 'page')} on ${PAPER[options.sheet]}`,
       },
     ];
   const results = await asPictures(picture, photo, sheets, layout, options, ctx);
@@ -184,7 +189,6 @@ DC.tool({
   desc: 'Many copies of a passport photo on 4 x 6 inch, A4 or Letter',
   keywords: 'passport print sheet copies tile 4x6 a4 studio',
   action: 'Create sheet',
-  long: 'Print the result at 100% size, with "fit to page" switched off, so the photos come out at the right size.',
   accept: ['image'],
   max: 1,
   options: [
@@ -204,23 +208,25 @@ DC.tool({
     {
       id: 'copies',
       type: 'number',
-      label: 'Copies (empty fills the sheet)',
+      label: 'Copies',
       def: null,
       min: 1,
       max: 500,
       step: 1,
       optional: true,
+      help: 'Leave empty to fill the sheet.',
     },
     {
       id: 'gap',
       type: 'range',
       label: 'Space between photos',
+      more: true,
       def: 2,
       min: 0,
       max: 10,
       unit: ' mm',
     },
-    { id: 'lines', type: 'check', label: 'Thin cutting lines', def: true },
+    { id: 'lines', type: 'check', label: 'Thin cutting lines', def: true, more: true },
     {
       id: 'format',
       type: 'seg',

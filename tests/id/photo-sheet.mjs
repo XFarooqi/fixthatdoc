@@ -35,16 +35,16 @@ suite(check => {
     const full = results.slice(0, 100);
     assert.equal(new Set(full.map(({ sum }) => sum)).size, 1);
     assert.equal(new Set(results.map(({ name }) => name)).size, 101);
-    assert.match(full[0].note, /^2 photos, prints at 152\.4 x 101\.6 mm$/);
+    assert.match(full[0].note, /^2 photos on 4 x 6 inch paper$/);
     const last = results[100];
     assert.notEqual(last.sum, full[0].sum);
-    assert.match(last.note, /^1 photo,/);
+    assert.match(last.note, /^1 photo on 4 x 6 inch paper$/);
   });
 
   check('a PDF holds the photo once, however many pages there are', async ({ page }) => {
     const [one] = (await sheets(page, { copies: 2, format: 'pdf' })).results;
     const [many] = (await sheets(page, { copies: 200, format: 'pdf' })).results;
-    assert.match(many.note, /200 photos on 100 sheets/);
+    assert.match(many.note, /^200 photos, 100 pages on 4 x 6 inch paper$/);
     const perPage = (many.size - one.size) / 99;
     assert.ok(perPage < 1500, 'every further page takes ' + Math.round(perPage) + ' bytes');
   });

@@ -118,6 +118,18 @@ async function pixelsOf({ image, jpeg }, ctx) {
 
 /* ---------- the results ---------- */
 
+/** Says once which sides have too few pixels for their size on the page, and what helps. */
+function noteCoarse(cards, layout, { card }, ctx) {
+  const dpiOf = ({ width }, index) => (width / layout.cards[index].w) * 25.4;
+  const coarse = SIDES.filter((_, index) => dpiOf(cards[index], index) < COARSE_DPI);
+  if (!coarse.length) return;
+  const isBoth = coarse.length > 1;
+  const which = isBoth ? 'Both pictures are' : `The ${coarse[0].toLowerCase()} is`;
+  const larger = isBoth ? 'larger photos' : 'a larger photo';
+  const advice = card === 'real' ? `Use ${larger}.` : `Choose "Real size" or ${larger}.`;
+  ctx.note(`${which} small for this size and may look soft in print. ${advice}`);
+}
+
 /** The page as one picture. */
 async function asPicture(cards, layout, options, ctx) {
   const { ops } = await I.engine();
@@ -187,11 +199,11 @@ async function asPdf(cards, layout, options, ctx) {
     items.push({ ...picture, ...place });
   }
   ctx.progress(0.95, 'Writing PDF');
-  const sizes = layout.cards.map(({ w, h }) => `${I.inMm(w, h)} mm`);
+  const sizes = new Set(layout.cards.map(({ w, h }) => `${I.inMm(w, h)} mm`)); // often only one
   return {
     name: 'id-card.pdf',
     blob: await I.writePdf([{ mm: [layout.width, layout.height], items }], ctx),
-    note: '1 page, cards at ' + sizes.join(' and '),
+    note: '1 page, cards at ' + [...sizes].join(' and '),
   };
 }
 
@@ -207,14 +219,7 @@ async function run(files, options, ctx) {
   }
   const shapes = cards.map(({ width, height }) => [width, height]);
   const layout = ID.cardLayout(shapes, options);
-  for (const [i, { width, height }] of cards.entries()) {
-    const dpi = Math.round((width / layout.cards[i].w) * 25.4);
-    if (dpi < COARSE_DPI)
-      ctx.note(
-        `The ${SIDES[i].toLowerCase()} picture is small (${width} x ${height} pixels, ${dpi} dpi on this page) ` +
-          'and may look soft when printed.',
-      );
-  }
+  noteCoarse(cards, layout, options, ctx);
   const write = format === 'jpeg' ? asPicture : asPdf;
   return [await write(cards, layout, options, ctx)];
 }
@@ -279,7 +284,7 @@ DC.tool({
       type: 'check',
       label: 'Add a watermark',
       def: false,
-      help: 'It becomes part of the card pictures, so it cannot simply be taken off again.',
+      help: 'It becomes part of the pictures and cannot simply be taken off.',
     },
     {
       id: 'text',

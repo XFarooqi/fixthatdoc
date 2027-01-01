@@ -64,7 +64,8 @@ async function run([file], options, ctx) {
     const { width, height } = I.within(picture, LONGEST_SIDE);
     picture = await I.finalJob('resize', [picture, width, height], ctx);
     ctx.note(
-      `The photo was reduced to ${LONGEST_SIDE} pixels on its longer side, which is more than enough for a signature.`,
+      `The photo was reduced to ${LONGEST_SIDE} pixels on its longer side. That is enough for a signature.`,
+      'fact',
     );
   }
   ctx.progress(0.3, 'Removing the paper');
@@ -93,7 +94,7 @@ DC.tool({
   desc: 'Turn a photo of a signature into a clear PNG without the paper',
   keywords: 'sign transparent background ink stamp scan png',
   action: 'Clean signature',
-  long: 'Take the photo straight from above, on plain white paper. The result can be placed on a document with Sign PDF.',
+  long: 'Take the photo straight from above, on plain white paper.',
   accept: ['image'],
   max: 1,
   options: [
@@ -116,7 +117,7 @@ DC.tool({
       min: 0,
       max: 100,
       unit: '%',
-      help: 'Raise it when grey haze or paper lines remain. Lower it when thin strokes disappear.',
+      help: 'Raise it if grey or lines remain. Lower it if thin strokes disappear.',
     },
     { id: 'trim', type: 'check', label: 'Cut away the empty edges', def: true },
   ],

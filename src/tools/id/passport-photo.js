@@ -11,6 +11,9 @@ const LEAST_BACKGROUND = 0.05; // of the picture, else there was hardly any plai
 const POOR_QUALITY = 60;
 const CLEARLY_LESS = 0.97; // fewer pixels than that, and the photo looks soft
 
+/** Whether a part of a photo with this width is too small for a result with that one. */
+const isTooSmall = (part, wanted) => part < wanted * CLEARLY_LESS;
+
 const pixelSize = (size, dpi) => size.map(side => I.mmToPixels(side, dpi));
 
 /** The part of the photo that the preview shows, as it will look. */
@@ -54,10 +57,11 @@ async function view(host, [file], api) {
     if (!frame || !ID.isPossible(size)) return;
     const pixels = pixelSize(size, opts.dpi);
     await drawResult(result, picture, frame, pixels, opts);
-    const covered = [frame.w * width, frame.h * height].map(Math.round).join(' x ');
     text.textContent =
-      `${I.inMm(...size)} mm, ${pixels.join(' x ')} pixels at ${opts.dpi} dpi. ` +
-      `The frame covers ${covered} pixels of your photo.`;
+      `${I.inMm(...size)} mm, ${pixels.join(' x ')} pixels. ` +
+      (isTooSmall(frame.w * width, pixels[0])
+        ? 'The part in the frame has too few pixels for that and will look soft. Use a larger photo or a wider frame.'
+        : 'Your photo has enough pixels for that.');
   });
   const placeFrame = () => {
     const size = ID.photoSize(opts);
@@ -115,11 +119,10 @@ function exactPart(frame, picture, [width, height]) {
 async function makeWhite(picture, ctx) {
   const options = { replace: WHITE };
   const result = await I.finalJob('ops.removePlainBackground', [picture, options], ctx);
-  ctx.note(
-    result.backgroundShare < LEAST_BACKGROUND
-      ? 'No plain background was found, so little or nothing was made white.'
-      : 'Check the edges of the hair and shoulders: the background was made white automatically.',
-  );
+  if (result.backgroundShare < LEAST_BACKGROUND)
+    ctx.note('No plain background was found, so little or nothing was made white.');
+  else
+    ctx.note('The background was made white. Check the edges of the hair and shoulders.', 'fact');
   return result;
 }
 
@@ -151,7 +154,7 @@ async function run([file], options, ctx) {
   const [photo] = pics;
   const frame = rect || DC.Stage.fit(photo.width, photo.height, size[0] / size[1]);
   const region = exactPart(frame, photo, [width, height]);
-  if (region.w < width * CLEARLY_LESS)
+  if (isTooSmall(region.w, width))
     ctx.note(
       `The framed part of your photo is only ${region.w} x ${region.h} pixels, and ${width} x ${height} are needed. ` +
         'It was enlarged and may look soft. Use a larger photo or a wider frame.',
@@ -161,7 +164,7 @@ async function run([file], options, ctx) {
   // Before the background is looked for: under transparent areas are black pixels, and dark hair would count as one.
   if (I.hasAlpha(picture)) {
     picture = await I.finalJob('ops.flatten', [picture, WHITE], ctx);
-    ctx.note('Transparent areas were filled with white.');
+    ctx.note('Transparent areas were filled with white.', 'fact');
   }
   if (white) picture = await makeWhite(picture, ctx);
   ctx.progress(0.7, 'Saving');
@@ -185,7 +188,8 @@ DC.tool({
   desc: 'Crop to an exact passport or visa size, ready to print or upload',
   keywords: 'visa photo crop 35x45 2x2 cnic nadra size kb portal',
   action: 'Create photo',
-  long: 'Move and resize the frame. The dashed oval shows roughly where the head should be. Check the rules of the office you are sending it to.',
+  long: 'Check the rules of the office that asks for the photo.',
+  tip: 'Place the frame so that the head fills the dashed oval.',
   accept: ['image'],
   max: 1,
   options: [
@@ -203,6 +207,7 @@ DC.tool({
       type: 'seg',
       label: 'Print resolution',
       def: 300,
+      more: true,
       choices: [
         [300, '300 dpi'],
         [600, '600 dpi'],
@@ -213,7 +218,7 @@ DC.tool({
       type: 'check',
       label: 'Make a plain background white',
       def: false,
-      help: 'Works when the wall behind the person is one even colour.',
+      help: 'For a wall of one even colour.',
     },
     {
       id: 'kb',
@@ -223,7 +228,7 @@ DC.tool({
       min: 5,
       max: 20000,
       optional: true,
-      help: 'For portals with a limit, for example 100.',
+      help: 'For websites with a limit, for example 100.',
     },
   ],
   view,

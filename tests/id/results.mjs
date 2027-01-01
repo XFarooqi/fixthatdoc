@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { suite } from '../lib/browser.mjs';
 import { faxPage } from '../lib/fax.mjs';
 import { only, runTool } from '../lib/run-tool.mjs';
-import { file } from '../lib/samples.mjs';
+import { file, png } from '../lib/samples.mjs';
 import { add, open } from '../shell/lib.mjs';
 
 /** A red card in printing colours (CMYK), 32 x 20 pixels. No engine in a worker reads it, only the browser. */
@@ -39,6 +39,24 @@ suite(check => {
       const page = only(await runTool(test.page, 'id-card-merge', cards, options, acrossThePage));
       assert.ok(page.colors.filter(isRed).length > 5, `the card is not red: ${page.colors}`);
     });
+
+  check('two small cards are warned about once, and one size is said once', async ({ page }) => {
+    const small = ['front.png', 'back.png'].map(name => file(name, png(300, 190)));
+    const { notes, results } = await runTool(page, 'id-card-merge', small, {});
+    assert.equal(notes.length, 1, notes.join(' | '));
+    assert.match(notes[0], /^Both pictures are small .* Choose "Real size" or larger photos\.$/);
+    assert.match(results[0].note, /^1 page, cards at [\d.]+ x [\d.]+ mm$/);
+    const real = await runTool(page, 'id-card-merge', small, { card: 'real' });
+    assert.match(real.notes[0], /^Both .* Use larger photos\.$/);
+  });
+
+  check('the passport photo says before whether it has enough pixels', async ({ page }) => {
+    await open(page, 'passport-photo');
+    await add(page, file('small.png', png(300, 400)));
+    await page.getByText('has too few pixels for that and will look soft').waitFor();
+    await page.setInputFiles('main input[type=file]', file('large.png', png(700, 900)));
+    await page.getByText('Your photo has enough pixels for that.').waitFor();
+  });
 
   check('dark hair stays dark when the background is made white', async ({ page }) => {
     const portrait = drawing(
