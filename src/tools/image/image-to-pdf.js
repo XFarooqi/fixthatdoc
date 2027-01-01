@@ -44,6 +44,8 @@ function placeOnPage(width, height, dpi, { size, orient, margin: wanted, fit }) 
   return { mm, x: margin, y: margin, w: roomWide, h: roomHigh, crop };
 }
 
+const hasPaper = ({ size }) => size !== 'original';
+
 /* ---------- preview ---------- */
 
 function drawPage(picture, { mm, x, y, w, h, crop = WHOLE }) {
@@ -62,23 +64,26 @@ function drawPage(picture, { mm, x, y, w, h, crop = WHOLE }) {
 function showPage({ node, file, preview }, options) {
   const { canvas, width, height, pages } = preview;
   const place = placeOnPage(width, height, null, options);
-  const isOwnSize = options.size === 'original';
   node.replaceChildren(
     el('div', { class: 'pic' }, drawPage(canvas, place)),
-    el('div', {}, isOwnSize ? `${width} x ${height} px` : `${I.inMm(...place.mm)} mm`),
+    el('div', {}, `${I.inMm(...place.mm)} mm`),
     pages > 1 ? el('div', {}, `and ${pages - 1} more from ${file.name}`) : '',
   );
 }
 
+/** The pages on paper. A page that is only as large as its picture looks like the list of files, so it is not shown. */
 async function view(host, files, api) {
   const list = el('div', { class: 'pages' });
-  host.append(el('h2', {}, 'Preview'), list);
+  const part = el('div', { hidden: true }, el('h2', {}, 'Preview'), list);
+  host.append(part);
   if (files.length > MOST_PREVIEWS) {
     const text = `Showing the first ${MOST_PREVIEWS} of ${files.length} images.`;
-    host.append(el('p', { class: 'lead' }, text));
+    part.append(el('p', { class: 'lead' }, text));
   }
   let cards = [];
+  let isLoaded = false;
   const load = async () => {
+    isLoaded = true;
     for (const [index, file] of files.slice(0, MOST_PREVIEWS).entries()) {
       if (index && !api.alive()) return;
       const node = el('div', { class: 'pg' }, 'Page ' + (index + 1));
@@ -92,8 +97,14 @@ async function view(host, files, api) {
       }
     }
   };
-  load();
-  api.onOpts(() => cards.forEach(card => showPage(card, api.opts)));
+  const show = () => {
+    part.hidden = !hasPaper(api.opts);
+    if (part.hidden) return;
+    if (!isLoaded) load();
+    for (const card of cards) showPage(card, api.opts);
+  };
+  api.onOpts(show);
+  show();
   return {
     destroy() {
       cards = [];
@@ -109,6 +120,7 @@ function noteConverted({ name }, kind, ctx) {
     kind === 'jpeg'
       ? `"${name}" was stored again as a very high quality JPG, because a PDF cannot hold it as it is.`
       : `${label} pictures were stored as very high quality JPG, because a PDF cannot hold ${label}.`,
+    'fact',
   );
 }
 
@@ -138,7 +150,7 @@ async function run(files, options, ctx) {
     pages: await pagesFor(file, options, fileCtx),
   });
   const all = await I.each(files, reading, read, { skipBad: false });
-  if (options.fit === 'fill' && options.size !== 'original')
+  if (options.fit === 'fill' && hasPaper(options))
     ctx.note(
       'Edges outside the page are hidden, not deleted, so the full pictures are still inside the PDF.',
     );
@@ -157,8 +169,6 @@ async function run(files, options, ctx) {
   return results;
 }
 
-const hasPaper = ({ size }) => size !== 'original';
-
 DC.tool({
   id: 'image-to-pdf',
   name: 'Images to PDF',
@@ -166,7 +176,7 @@ DC.tool({
   desc: 'JPG, PNG, HEIC, WebP, TIFF and more into one PDF',
   keywords: 'jpg to pdf photo picture scan png heic iphone converter',
   action: 'Create PDF',
-  long: 'Photos go in at full quality: JPG data is copied, not compressed again. Drag the files to change the page order.',
+  long: 'Photos keep their full quality. Drag the files to change the order of the pages.',
   accept: ['image'],
   max: 500,
   order: true,

@@ -21,6 +21,22 @@ const onPages = names => `${pick(names.length, 'page', 'pages')} ${few(names, LI
 const pagesFirst = names => `${pick(names.length, 'Page', 'Pages')} ${few(names, LISTED_PAGES)}`;
 const textBoxes = count => `${count} ${pick(count, 'text box', 'text boxes')}`;
 
+/** What does not take anything away from the result. Everything else is a warning. */
+const GOOD_TO_KNOW = new Set([
+  'animations',
+  'arabicfonts',
+  'computerdates',
+  'fonts',
+  'footnotes',
+  'gradients',
+  'hiddentext',
+  'islamicdates',
+  'swapped',
+]);
+
+/** ['Cambria (Tinos)', 'Aptos (Carlito)'] -> 'Cambria by Tinos, Aptos by Carlito' */
+const replaced = names => few(names, 6).replace(/ \(([^()]+)\)(?=,| and |$)/g, ' by $1');
+
 /**
  * One function for each code: ({ n: how often it happened, names: what or where }, result) => the sentence, or nothing when it
  * does not matter for this result. `result` is described at O.notes.
@@ -92,7 +108,7 @@ const SENTENCES = {
   formfields: ({ n }) => `${plural(n, 'form field')} ${pick(n, 'was', 'were')} left out.`,
   fonts: ({ names }, { to }) =>
     to === 'pdf' &&
-    `Not built in: ${few(names, 6)}. The font in brackets was used instead, so letters look different and lines can break in other places.`,
+    `${pick(names.length, 'A font that is not built in was', 'Fonts that are not built in were')} replaced: ${replaced(names)}. Letters look a little different, and lines can break in other places.`,
   arabicfonts: ({ names }, { to }) =>
     to === 'pdf' &&
     `Arabic and Urdu text in ${few(names, 5)} is set in Noto Naskh Arabic or Noto Nastaliq Urdu.`,
@@ -191,6 +207,6 @@ O.notes = (ctx, file, warnings, result = {}, skip = []) => {
     const sentence = SENTENCES[warning.c];
     if (!sentence) console.warn('no wording for', warning.c);
     const text = sentence?.(warning, result);
-    if (text) O.note(ctx, file, text, result.many);
+    if (text) O.note(ctx, file, text, result.many, GOOD_TO_KNOW.has(warning.c) && 'fact');
   }
 };

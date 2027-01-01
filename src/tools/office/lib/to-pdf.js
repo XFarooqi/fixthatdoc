@@ -36,6 +36,7 @@ O.pageOptions = () => [
     type: 'seg',
     label: 'Direction',
     def: 'portrait',
+    more: true,
     choices: [
       ['portrait', 'Portrait'],
       ['landscape', 'Landscape'],
@@ -46,6 +47,7 @@ O.pageOptions = () => [
     type: 'number',
     label: 'Margin (mm)',
     def: STANDARD_MARGIN,
+    more: true,
     min: 0,
     max: 60,
     step: 1,
@@ -65,6 +67,7 @@ O.urduLetters = () => ({
   type: 'select',
   label: 'Urdu letters',
   def: 'auto',
+  more: true,
   choices: [
     ['auto', 'As in the document'],
     ['nastaliq', 'Nastaliq for all Urdu text'],

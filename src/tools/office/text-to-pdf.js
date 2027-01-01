@@ -45,6 +45,7 @@ DC.tool({
         ['md', 'Markdown'],
       ],
       help: 'Automatic follows the file type. Pasted text is plain text.',
+      more: true,
     },
     {
       id: 'font',

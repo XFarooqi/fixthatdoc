@@ -327,6 +327,18 @@ suite(check => {
     assert.equal(await page.locator('.res li').count(), 0);
   });
 
+  check('pages are shown once there is a paper size', async ({ page }) => {
+    await open(page, 'image-to-pdf');
+    await add(page, A, B);
+    const pages = page.locator('.pages .pg');
+    await page.locator('#o-size').waitFor();
+    assert.equal(await pages.count(), 0);
+    await page.selectOption('#o-size', 'a4');
+    await pages.nth(1).getByText('297 x 210 mm').waitFor();
+    await page.selectOption('#o-size', 'original');
+    await pages.first().waitFor({ state: 'hidden' });
+  });
+
   check('a photo for a form says that it fits the limit', async ({ page }) => {
     await open(page, 'target-image');
     await add(page, A);

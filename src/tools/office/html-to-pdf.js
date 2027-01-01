@@ -16,7 +16,7 @@ DC.tool({
   icon: 'file-code',
   desc: 'Turn saved web pages or pasted HTML into PDF',
   keywords: 'web page website code convert',
-  long: 'Turns an HTML file, or HTML you paste, into PDF. Scripts never run and nothing is loaded from the web, so pictures and styles must be inside the file.',
+  long: 'Scripts never run and nothing is loaded from the web, so pictures and styles must be inside the file.',
   action: 'Convert to PDF',
   accept: ['html'],
   min: 0,

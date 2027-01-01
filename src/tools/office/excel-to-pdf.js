@@ -34,7 +34,7 @@ DC.tool({
   icon: 'file-spreadsheet',
   desc: 'Turn XLSX, XLS, ODS and CSV files into PDF',
   keywords: 'xlsx xls ods csv spreadsheet sheet table convert',
-  long: 'Prints every sheet of a workbook as clean pages. The saved results of formulas are used, nothing is calculated again.',
+  long: 'Every sheet gets its own pages. Formulas show the results that were saved in the file.',
   action: 'Convert to PDF',
   accept: O.kinds(['xlsx', 'xls', 'ods', 'csv']),
   options: [
@@ -48,7 +48,7 @@ DC.tool({
         ['auto', 'Automatic'],
         ['width', 'One page wide'],
       ],
-      help: 'Automatic makes a wide sheet smaller while it stays readable, and otherwise continues it on more pages.',
+      help: 'Automatic shrinks a wide sheet as long as it stays readable.',
     },
     {
       id: 'sheets',

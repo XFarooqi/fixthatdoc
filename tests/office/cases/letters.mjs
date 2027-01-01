@@ -37,7 +37,7 @@ export default [
       /hidden in the document/,
       /several columns/,
       /border around the page/,
-      /Cambria \(Tinos\)/,
+      /Cambria by Tinos/,
     ],
   },
 ];

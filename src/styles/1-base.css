@@ -377,6 +377,10 @@ progress {
   margin: 0 0 16px;
   border-top: 1px solid var(--line);
 }
+.rare:first-child {
+  margin-top: -8px;
+  border-top: 0;
+}
 .rare summary {
   padding: 11px 0;
   cursor: pointer;

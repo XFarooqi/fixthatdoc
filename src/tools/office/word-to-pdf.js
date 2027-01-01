@@ -15,7 +15,7 @@ DC.tool({
   icon: 'file-text',
   desc: 'Turn DOCX files into PDF. Arabic and Urdu included',
   keywords: 'docx doc document convert arabic urdu',
-  long: 'Turns Word files into PDF with real, searchable text. Page setup, headers, tables, lists and pictures are kept. Complicated layouts can differ from Word, so compare before you send the result.',
+  long: 'The text can still be searched and copied. Complicated layouts can differ from Word, so compare before you send the PDF.',
   action: 'Convert to PDF',
   accept: ['docx'],
   options: [O.urduLetters()],
