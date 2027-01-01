@@ -8,7 +8,20 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from make import Array, Dictionary, Name, String, line, make_form, new_page, pikepdf, save
+from make import (
+    Array,
+    Dictionary,
+    Name,
+    String,
+    jpeg,
+    line,
+    make_form,
+    make_picture,
+    new_page,
+    picture_with_lines,
+    pikepdf,
+    save,
+)
 
 FOLDER = Path(sys.argv[1])
 NAME = 'Zubair Qamar'
@@ -150,5 +163,19 @@ def shapes():
     save(pdf, FOLDER, 'shapes', boxes)
 
 
-for make in (names_and_structure, layers, parts_of_a_page, nested_text, shapes):
+def read_scans():
+    """Scans whose recognised text stands a little above the words in the picture, and a page with normal text."""
+    pdf = pikepdf.new()
+    words, size = 'Account 9988776655', (1190, 1684)
+    image = picture_with_lines(size, [(260, words, 'black')])
+    picture = make_picture(pdf, jpeg(image), size, filter=Name.DCTDecode)
+    resources = {'XObject': {'Im': picture}}
+    scan = 'q 595 0 0 842 0 0 cm /Im Do Q\n'
+    new_page(pdf, f'{scan}3 Tr {line(20, 722, words)}', resources=resources)
+    new_page(pdf, line(20, 722, words) + scan, resources=resources)
+    new_page(pdf, line(20, 700, words) + line(20, 600, 'This line stays'))
+    save(pdf, FOLDER, 'read-scans', {'line': [(page, (16, 690, 300, 716)) for page in range(3)]})
+
+
+for make in (names_and_structure, layers, parts_of_a_page, nested_text, shapes, read_scans):
     make()

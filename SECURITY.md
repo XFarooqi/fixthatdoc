@@ -23,3 +23,5 @@ make one with invented content.
 - A password on a PDF is as strong as you make it. Many programs ignore the settings "no printing" and
   "no copying".
 - A search cannot find words in pictures and scans. To redact them, draw a box over them.
+- Text recognition (OCR) puts hidden text into a scan. It can lie beside the words in the picture, where a
+  box misses it. "Redact PDF" says so, and "Turn marked pages into pictures" removes all of it.

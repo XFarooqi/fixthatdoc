@@ -4,7 +4,7 @@
 import { init } from '@embedpdf/pdfium';
 import { grown } from './boxes.js';
 import { finder, leftoverFinder } from './match.js';
-import { PageReader, boxesOf } from './page-letters.js';
+import { PageReader, TEXT, boxesOf, objectsOn } from './page-letters.js';
 import { serve } from './serve.js';
 
 let pdfium;
@@ -130,6 +130,17 @@ const ops = {
     return result;
   },
 
+  /** Which of some pages have text that nobody can see. */
+  unseen({ bytes, pages }, tell) {
+    return withFile(bytes, file =>
+      pages.filter((page, done) => {
+        const isFound = file.withPage(page, hasUnseenText);
+        tell((done + 1) / pages.length);
+        return isFound;
+      }),
+    );
+  },
+
   /** Where a removed text still stands on the pages. needles: see leftoverFinder. Returns [{ page, texts }]. */
   leftovers({ bytes, needles }, tell) {
     const find = leftoverFinder(needles, { onlyNames: true });
@@ -173,11 +184,16 @@ const BGRX = 3; // PDFium's name for four bytes a pixel
 const TOLERANCE = 48; // of 255. JPEG pictures that were packed again differ a little
 const FORGIVEN = 12; // pixels
 
-/** Draws a page without comments. ignored: 1 for every pixel in some places, which may differ. */
-function draw(page, places) {
+/** Width and height of the picture of a page. */
+function pictureSize(page) {
   const size = [pdfium.FPDF_GetPageWidthF(page), pdfium.FPDF_GetPageHeightF(page)];
   const scale = LONGEST_SIDE / Math.max(...size);
-  const [width, height] = size.map(length => Math.max(1, Math.round(length * scale)));
+  return size.map(length => Math.max(1, Math.round(length * scale)));
+}
+
+/** Draws a page without comments. */
+function pictureOf(page) {
+  const [width, height] = pictureSize(page);
   const pointer = allocate(width * height * 4);
   const bitmap = pdfium.FPDFBitmap_CreateEx(width, height, BGRX, pointer, width * 4);
   pdfium.FPDFBitmap_FillRect(bitmap, 0, 0, width, height, 0xffffffff);
@@ -185,6 +201,12 @@ function draw(page, places) {
   const pixels = memory.HEAPU8.slice(pointer, pointer + width * height * 4);
   pdfium.FPDFBitmap_Destroy(bitmap);
   free(pointer);
+  return { width, height, pixels };
+}
+
+/** The same. ignored: 1 for every pixel in some places, which may differ. */
+function draw(page, places) {
+  const { width, height, pixels } = pictureOf(page);
   const ignored = new Uint8Array(width * height);
   for (const place of places) {
     const [left, top, right, bottom] = onPicture(page, width, height, grown(place, 1));
@@ -206,6 +228,55 @@ function onPicture(page, width, height, [x0, y0, x1, y1]) {
   free(at);
   const [xs, ys] = [0, 1].map(i => points.map(point => point[i]));
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+const FEW = 3; // letters. A line through a single sign hides nothing worth a warning
+
+/**
+ * Has a page letters that nobody can see, such as the text layer of a scan? Most programs write them as invisible. Others
+ * make them transparent or draw the picture of the page over them, as people do with a black bar over a name. Those
+ * change nothing on the page, but in black and alone they can be seen. Letters that cannot be seen even then do not
+ * count: PDFium may not have their font.
+ */
+function hasUnseenText(page) {
+  const { glyphs } = new PageReader(pdfium, page);
+  const letters = glyphs.filter(({ text, isAdded }) => !isAdded && /[\p{L}\p{N}]/u.test(text));
+  const [width, height] = pictureSize(page);
+  const placed = letters.map(({ box, isInvisible }) => {
+    const [left, top, right, bottom] = onPicture(page, width, height, box);
+    const across = [Math.max(0, left - 1), Math.min(width, right + 1)];
+    return { isInvisible, across, down: [Math.max(0, top - 1), Math.min(height, bottom + 1)] };
+  });
+  const isOnPage = ({ across, down }) => across[0] < across[1] && down[0] < down[1];
+  const invisible = placed.filter(letter => letter.isInvisible && isOnPage(letter)).length;
+  if (invisible >= FEW) return true;
+  if (placed.length < FEW) return false;
+
+  const objects = objectsOn(pdfium, page);
+  const pictureWith = isShown => {
+    for (const { object, kind } of objects) pdfium.FPDFPageObj_SetIsActive(object, isShown(kind));
+    return pictureOf(page);
+  };
+  const whole = pictureOf(page);
+  const withoutText = pictureWith(kind => kind !== TEXT);
+  for (const { object, kind } of objects) {
+    if (kind !== TEXT) continue;
+    pdfium.FPDFPageObj_SetFillColor(object, 0, 0, 0, 255);
+    pdfium.FPDFPageObj_SetStrokeColor(object, 0, 0, 0, 255);
+  }
+  const onlyText = pictureWith(kind => kind === TEXT);
+  const empty = pictureWith(() => false);
+  const isCovered = letter =>
+    !isDifferent(whole, withoutText, letter) && isDifferent(onlyText, empty, letter);
+  return invisible + placed.filter(isCovered).length >= FEW;
+}
+
+/** Do two pictures of a page differ in a place? */
+function isDifferent(one, other, { across, down }) {
+  for (let y = down[0]; y < down[1]; y++)
+    for (let at = (y * one.width + across[0]) * 4; at < (y * one.width + across[1]) * 4; at++)
+      if (one.pixels[at] !== other.pixels[at]) return true;
+  return false;
 }
 
 const DARK = 48; // of 255

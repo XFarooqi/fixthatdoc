@@ -132,6 +132,43 @@ suite(check => {
     await shows(page, 'This PDF carries 1 attached file (list.txt). It will be removed');
   });
 
+  check('hidden text of a scan is announced before the run', async ({ page }) => {
+    const asPictures = page.getByRole('checkbox', { name: 'Turn marked pages into pictures' });
+    const warning = page.getByText('hidden text that anyone can copy');
+    await redact(page, 'read-scans.pdf');
+    await button(page, 'Add a box').click();
+    await shows(page, 'Page 1 has hidden text that anyone can copy');
+    await button(page, 'Repeat on every page').click();
+    await shows(page, '3 boxes on pages 1-3.');
+    await shows(page, 'Pages 1-2 have hidden text that anyone can copy'); // page 3 has none
+    await asPictures.check();
+    await warning.waitFor({ state: 'detached' });
+    await asPictures.uncheck();
+    await button(page, 'Turn marked pages into pictures').click();
+    await warning.waitFor({ state: 'detached' });
+    assert.equal(await asPictures.isChecked(), true);
+    assert.equal(await asPictures.evaluate(box => box === document.activeElement), true);
+    const { texts } = await result(page);
+    assert.deepEqual(texts, ['', '', '']);
+    assert.equal(await warning.count(), 0);
+  });
+
+  check(
+    'hidden text that is left in the new file is announced above its button',
+    async ({ page }) => {
+      await redact(page, 'read-scans.pdf');
+      await button(page, 'Add a box').click();
+      await start(page);
+      const note = page.locator('.results').getByText('Page 1 still has hidden text');
+      await note.waitFor();
+      const [above, below] = await Promise.all([
+        note.boundingBox(),
+        page.locator('.res .btn').first().boundingBox(),
+      ]);
+      assert.ok(above.y + above.height <= below.y, 'the note is not above the button');
+    },
+  );
+
   check('words that no page shows get a line of their own', async ({ page }) => {
     await redact(page, 'comments.pdf');
     await search(page, 'COMMENTSECRET');

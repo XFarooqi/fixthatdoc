@@ -124,6 +124,10 @@ function blindSpots({ empty, unknown }) {
 const elsewhere = ({ comments, hidden }) =>
   [comments && DC.plural(comments, 'comment'), partNames(hidden)].filter(Boolean).join(', ');
 
+/** Which of some pages have text that nobody can see, such as the text layer of a scan. A box can miss it. */
+const unseenText = (bytes, pages, ctx, onProgress) =>
+  pdfium('unseen', { bytes, pages }, ctx, onProgress);
+
 /* ---------- cutting ---------- */
 
 /**
@@ -252,6 +256,7 @@ const refusal = (what, advice = HOW_TO_BE_SURE) =>
  * Searches the finished file. Throws when something is left that should be gone. Returns
  *   visible  places the user did not mark: [{ text, kind, page }], where kind is page, field, comment or link
  *   touched  letters that a box covers only partly: [{ page, letters }]
+ *   unseen   marked pages that still have text that nobody can see
  */
 async function lastLook(bytes, { marks, boxes, needles, mustGo, pageCount }, ctx) {
   const doc = await P.view(bytes, { repair: false });
@@ -266,6 +271,12 @@ async function lastLook(bytes, { marks, boxes, needles, mustGo, pageCount }, ctx
       visible: await leftovers(bytes, needles, ctx),
       touched: letters.flatMap(({ page, touched }) =>
         touched.length ? [{ page, letters: touched }] : [],
+      ),
+      unseen: await unseenText(
+        bytes,
+        marks.map(({ page }) => page),
+        ctx,
+        part => ctx.progress(0.85 + part * 0.1),
       ),
     };
   } finally {
@@ -387,7 +398,7 @@ async function redact(input, doc, { boxes, words, mustGo, safest, name }, ctx) {
   ctx.progress(0.85, 'Checking the result');
   const pageCount = doc.numPages;
   const check = { marks, boxes, needles, mustGo, pageCount };
-  const { visible, touched } = await lastLook(done, check, ctx);
+  const { visible, touched, unseen } = await lastLook(done, check, ctx);
   const echoes = await echoesOf(done, { texts, visible, name, pageCount }, ctx);
   return {
     bytes: done,
@@ -398,6 +409,7 @@ async function redact(input, doc, { boxes, words, mustGo, safest, name }, ctx) {
       signatures: unsigned.count,
       visible,
       touched,
+      unseen,
       echoes,
       hadText: texts.length > 0,
       asPicture: [...asPicture],
@@ -454,4 +466,4 @@ async function cleanFonts(bytes, markedPages, ctx) {
   }
 }
 
-P.redaction = { elsewhere, findWords, redact };
+P.redaction = { elsewhere, findWords, redact, unseenText };

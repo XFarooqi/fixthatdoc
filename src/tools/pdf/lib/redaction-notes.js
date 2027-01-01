@@ -53,7 +53,8 @@ const AFTER_SEARCH = `Search finds text only. Look for the same words in picture
 const AFTER_BOXES = `The same words may still be elsewhere in the file, in pictures or written differently. ${LOOK_THROUGH}`;
 
 function tellAbout(report, { words }, ctx) {
-  const { cleaned, visible, comments, attachments, asPicture, safest, fonts } = report;
+  const { cleaned, visible, comments, attachments, asPicture, safest, fonts, unseen } = report;
+  if (unseen.length) ctx.note(unseenNote(unseen));
   for (const entry of report.empty) ctx.note(emptyNote(entry));
   for (const page of report.cropped)
     ctx.note(`Page ${page + 1} was cropped. What lay outside of the visible part is removed, too.`);
@@ -165,6 +166,15 @@ function tellAboutEchoes(echoes, ctx) {
   if (inName.length) ctx.note(`The name of the file still contains ${listed(inName, 5)}.`);
 }
 
+const unseenOn = (pages, has, have) =>
+  `${P.pageText(pages)} ${pages.length > 1 ? have : has} hidden text that anyone can copy, for example from text recognition (OCR) of a scan.`;
+/** Before the run. */
+const unseenPlan = pages =>
+  `${unseenOn(pages, 'has', 'have')} It may not lie exactly on the words you see, so a box can miss it.`;
+/** After it. */
+const unseenNote = pages =>
+  `${unseenOn(pages, 'still has', 'still have')} It may not lie exactly on the words you see, so something you wanted gone can still be in it. To remove all of it, turn on "Turn marked pages into pictures" and try again.`;
+
 const namedFiles = names => `${DC.plural(names.length, 'attached file')} (${listed(names, 4)}). `;
 const forOneOrMore = (names, one, more) => (names.length === 1 ? one : more);
 /** Before the run. */
@@ -209,4 +219,4 @@ function places(visible) {
   });
 }
 
-P.redactionNotes = { attachmentPlan, listed, partNames, quoted, tellAbout, unique };
+P.redactionNotes = { attachmentPlan, listed, partNames, quoted, tellAbout, unique, unseenPlan };

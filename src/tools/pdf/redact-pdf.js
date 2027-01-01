@@ -8,6 +8,8 @@ const MAY_BE_MISSED =
   'Words that are split between two pages or written in an unusual way may be missed. Look through the pages before you pass the file on.';
 const IN_PICTURES =
   'Words inside pictures and scans cannot be found this way; draw boxes over them.';
+const AT_ONCE = 8; // pages
+const AS_PICTURES = 'Turn marked pages into pictures';
 const NOTHING_TO_READ = 'This file has no readable text, it is probably a scan.';
 
 /** What the user typed, as the engines want it. */
@@ -31,9 +33,9 @@ P.tool({
     {
       id: 'safest',
       type: 'check',
-      label: 'Turn marked pages into pictures',
+      label: AS_PICTURES,
       def: false,
-      help: 'The safest choice when drawings or unusual content lie under a box. Text on those pages can no longer be selected.',
+      help: 'The safest choice for scans with hidden text, and when drawings or unusual content lie under a box. Text on those pages can no longer be selected.',
     },
   ],
   view: (host, [file], api) => new Editor(host, api).open(file),
@@ -101,6 +103,8 @@ class Editor {
     this.api = api;
     this.searches = []; // { word, boxes, elsewhere }, everything that was found and is still marked
     this.running = P.pending();
+    this.lookedAt = new Set(); // pages that had a box. See lookForUnseenText()
+    this.unseen = new Set(); // those of them that have text that nobody can see
   }
 
   async open(file) {
@@ -108,6 +112,7 @@ class Editor {
     this.doc = await P.view(this.bytes);
     this.status = el('p', { class: 'pdf-hint', 'aria-live': 'polite' });
     this.hiddenWords = el('ul', { class: 'pdf-rows' });
+    this.unseenWarning = el('div', { 'aria-live': 'polite' });
     this.host.append(...this.searchBars());
     this.stage = await P.pageStage(this.host, this.doc, {
       label: (box, index) => `Black box ${index + 1}`,
@@ -119,7 +124,8 @@ class Editor {
         this.changed();
       },
     });
-    this.host.append(this.boxBar(), this.status, this.hiddenWords);
+    this.host.append(this.boxBar(), this.status, this.unseenWarning, this.hiddenWords);
+    this.api.onOpts(() => this.warnAboutUnseenText());
     this.tell();
     this.tellAboutAttachments();
     return {
@@ -290,6 +296,63 @@ class Editor {
         ? ''
         : 'Drag over anything you want gone, or search for words above.';
     this.hiddenWords.replaceChildren(...onlyHidden.map(search => this.hiddenRow(search)));
+    this.warnAboutUnseenText();
+    this.lookForUnseenText();
+  }
+
+  /**
+   * Looks at pages once they have a box, a few at a time, so that a search never waits long. A run needs the same
+   * worker, and Stop ends it, so this goes on when the run is over.
+   */
+  async lookForUnseenText() {
+    if (this.isLooking) return;
+    this.isLooking = true;
+    const { api } = this;
+    for (let pages; api.alive() && (pages = this.notLookedAt()).length;) {
+      if (api.busy()) {
+        await new Promise(done => setTimeout(done, 200));
+        continue;
+      }
+      try {
+        for (const page of await P.redaction.unseenText(this.bytes, pages, {}))
+          this.unseen.add(page);
+      } catch (error) {
+        if (error instanceof DC.Cancelled) continue;
+        console.warn(error); // the run gives the reason
+      }
+      for (const page of pages) this.lookedAt.add(page);
+      if (!this.unseenText) this.warnAboutUnseenText(); // the other pages follow at the end
+    }
+    this.isLooking = false;
+    if (api.alive()) this.warnAboutUnseenText();
+  }
+
+  notLookedAt() {
+    const isNew = (list, page) => list.length && !this.lookedAt.has(page);
+    return this.stage.boxes
+      .flatMap((list, page) => (isNew(list, page) ? [page] : []))
+      .slice(0, AT_ONCE);
+  }
+
+  warnAboutUnseenText() {
+    const { api, stage, unseen, unseenWarning } = this;
+    const pages = api.opts.safest ? [] : [...unseen].filter(page => stage.boxes[page].length);
+    const text = pages.length ? P.redactionNotes.unseenPlan(pages) : '';
+    if (text === this.unseenText) return; // or a screen reader would read it again with every move of a box
+    this.unseenText = text;
+    const turnOn = () => {
+      api.set('safest', true);
+      this.changed();
+      document.getElementById('o-safest')?.focus(); // the button is gone now
+    };
+    unseenWarning.replaceChildren(
+      ...(text
+        ? [
+            el('div', { class: 'msg warn' }, text),
+            el('div', { class: 'pdf-bar' }, P.btn(AS_PICTURES, 'image', turnOn)),
+          ]
+        : []),
+    );
   }
 
   hiddenRow(search) {

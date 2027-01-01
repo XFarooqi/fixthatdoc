@@ -113,6 +113,7 @@ has its place on the page, and `destroy()` when it is no longer needed.
 - `changed()`: call it when the user changes something in the editor. Older results are marked then,
   and the page asks before the work is thrown away.
 - `alive()` is false when the editor is no longer needed. Check it after every wait.
+- `busy()` is true during a run.
 - `say(text, tone)` shows a message, `askPassword(name, wrong)` asks for a password.
 
 The page starts the editor again when files are added or removed. What the user did must survive that:

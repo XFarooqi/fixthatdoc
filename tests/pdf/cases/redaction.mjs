@@ -9,6 +9,7 @@ const boxesOf = (file, title) =>
 const NAME = 'Zubair Qamar';
 const CARD = '42101-1234567-1';
 const ACCOUNT = '9988776655';
+const HIDDEN_TEXT = /hidden text that anyone can copy/;
 const PROPERTIES = /title, author and other properties were removed as well\./;
 
 const redact = (name, file, options, more = {}) => ({
@@ -120,9 +121,10 @@ const searching = [
 
 const boxes = [
   cover('the rest of a page looks as before, whatever it is made of', 'looks', 'words'),
-  cover('lines above and below a box stay', 'tight-lines', 'middle'),
+  cover('lines above and below a box stay', 'tight-lines', 'middle', { never: [HIDDEN_TEXT] }),
   cover('boxes hide text and pictures on turned, moved and cropped pages', 'turned', 'all', {
     notes: [/also removed from: bookmarks\./, PROPERTIES],
+    never: [HIDDEN_TEXT],
   }),
   cover('pages without a box stay exactly as they were', 'turned', 'first', {
     notes: [/still in places you did not mark: "[^"]*Zubair Qamar[^"]*" on pages 2-7/],
@@ -165,6 +167,18 @@ const boxes = [
     'turned',
     'all',
     { notes: [/Marked pages are now pictures/] },
+    { safest: true },
+  ),
+  cover('hidden text beside a box on a scan stays, and a note says so', 'read-scans', 'line', {
+    notes: [
+      /^Pages 1-2 still have hidden text that anyone can copy, .* turn on "Turn marked pages into pictures"/,
+    ],
+  }),
+  cover(
+    'hidden text of a scan goes when its page becomes a picture',
+    'read-scans',
+    'line',
+    { notes: [/Marked pages are now pictures/], never: [HIDDEN_TEXT] },
     { safest: true },
   ),
   cover('a name under a box that is on most other pages is reported', 'frequent', 'first line', {

@@ -340,6 +340,21 @@ def _(result):
     equal(boxes_that_are_not_black(result.file, boxes_of('turned', 'all')), [], 'open boxes')
 
 
+@check('hidden text beside a box on a scan stays, and a note says so')
+def _(result):
+    words = 'Account 9988776655'
+    equal(text_of(result.file), [words, words, 'This line stays'], 'text')
+    looks_as_before(result, 'read-scans', boxes_of('read-scans', 'line'), tolerance=60)
+
+
+@check('hidden text of a scan goes when its page becomes a picture')
+def _(result):
+    is_gone(result, [*ACCOUNT, 'Account', 'This line stays'])
+    with pikepdf.open(result.file) as pdf:
+        assert all(is_picture(page) for page in pdf.pages), 'a page is not a picture'
+    equal(boxes_that_are_not_black(result.file, boxes_of('read-scans', 'line')), [], 'open boxes')
+
+
 @check('a name under a box that is on most other pages is reported')
 def _(result):
     equal(

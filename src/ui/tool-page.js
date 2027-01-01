@@ -359,6 +359,7 @@ DC.ToolPage = class {
         say: (content, tone) => this.say(content, tone),
         askPassword: (name, wasWrong) => (current() ? this.askPassword(name, wasWrong) : null),
         alive: current,
+        busy: () => this.busy,
       });
       if (!current()) {
         view?.destroy?.();

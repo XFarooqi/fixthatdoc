@@ -7,10 +7,29 @@
 import { around, hidden, isTouched, over } from './boxes.js';
 import { readingOrders, singleWords } from './match.js';
 
-const TEXT = 1; // kinds of page objects in PDFium
+export const TEXT = 1; // kinds of page objects in PDFium
 const FORM = 5;
+const INVISIBLE = 3; // the way to draw text that leaves nothing on the page, 3 Tr in the file
 const UNKNOWN = '\ufffd';
 const WORD = /[\p{L}\p{N}\p{M}]+/gu;
+
+/** All that is drawn on a page, also inside of forms: [{ object, kind }]. */
+export function objectsOn(pdfium, page) {
+  const objects = [];
+  const visit = (count, childAt) => {
+    for (let i = 0; i < count; i++) {
+      const object = childAt(i);
+      const kind = pdfium.FPDFPageObj_GetType(object);
+      if (kind === FORM)
+        visit(pdfium.FPDFFormObj_CountObjects(object), k =>
+          pdfium.FPDFFormObj_GetObject(object, k),
+        );
+      else objects.push({ object, kind });
+    }
+  };
+  visit(pdfium.FPDFPage_CountObjects(page), i => pdfium.FPDFPage_GetObject(page, i));
+  return objects;
+}
 
 /** Reads a page that PDFium has open. pdfium: what init() of @embedpdf/pdfium returns. */
 export class PageReader {
@@ -27,26 +46,17 @@ export class PageReader {
   findSpokenRuns() {
     const { pdfium } = this;
     const runs = new Map();
-    const visit = (count, childAt) => {
-      for (let i = 0; i < count; i++) {
-        const object = childAt(i);
-        const kind = pdfium.FPDFPageObj_GetType(object);
-        if (kind === FORM)
-          visit(pdfium.FPDFFormObj_CountObjects(object), k =>
-            pdfium.FPDFFormObj_GetObject(object, k),
-          );
-        if (kind !== TEXT) continue;
-        for (let k = pdfium.FPDFPageObj_CountMarks(object) - 1; k >= 0; k--) {
-          const mark = pdfium.FPDFPageObj_GetMark(object, k);
-          if (hasSpokenText(pdfium, mark)) runs.set(object, mark);
-        }
+    for (const { object, kind } of objectsOn(pdfium, this.page)) {
+      if (kind !== TEXT) continue;
+      for (let k = pdfium.FPDFPageObj_CountMarks(object) - 1; k >= 0; k--) {
+        const mark = pdfium.FPDFPageObj_GetMark(object, k);
+        if (hasSpokenText(pdfium, mark)) runs.set(object, mark);
       }
-    };
-    visit(pdfium.FPDFPage_CountObjects(this.page), i => pdfium.FPDFPage_GetObject(this.page, i));
+    }
     return runs;
   }
 
-  /** [{ text, box, room, origin, angle, run, isAdded }] in the order in which PDFium reads the page. */
+  /** [{ text, box, room, origin, angle, run, isAdded, isInvisible }] in the order in which PDFium reads the page. */
   readLetters() {
     const { pdfium, runs } = this;
     const memory = pdfium.pdfium; // its views change when PDFium needs more memory, so they are not kept
@@ -64,14 +74,16 @@ export class PageReader {
         at >> 2,
         (at >> 2) + 4,
       );
+      const object = pdfium.FPDFText_GetTextObject(page, i);
       letters.push({
         text: letterAt(pdfium, page, i),
         box: [left, bottom, right, top],
         room: [roomLeft, roomBottom, roomRight, roomTop], // with the space around the ink
         origin,
         angle: Math.round((pdfium.FPDFText_GetCharAngle(page, i) * 180) / Math.PI) % 360,
-        run: runs.size ? runs.get(pdfium.FPDFText_GetTextObject(page, i)) : undefined,
+        run: runs.get(object),
         isAdded: pdfium.FPDFText_IsGenerated(page, i) === 1, // a space or line end that is not in the file
+        isInvisible: pdfium.FPDFTextObj_GetTextRenderMode(object) === INVISIBLE,
       });
     }
     pdfium.FPDFText_ClosePage(page);
