@@ -52,6 +52,8 @@ export async function frameOf(page) {
       const frame = document.querySelector(selector);
       const { top, bottom } = frame.getBoundingClientRect();
       if (top < header || bottom > innerHeight) frame.scrollIntoView({ block: 'center' });
+      // Between two pixels, Firefox draws the page up to one pixel away from where it says that it is.
+      scrollTo(0, Math.round(scrollY));
     },
     [FRAME, HEADER],
   );
