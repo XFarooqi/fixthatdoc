@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 1.1.0
 
 - The button that starts a tool stays in sight on phones, also while there are more options below.
 - Options that few people need are folded up under "More options". Options that a file does not need are
