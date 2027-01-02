@@ -9,12 +9,18 @@ export const mapped = (name, blue, width = 200, height = 150) =>
     png(width, height, (x, y) => [x, y, blue]),
   );
 
+// Longer than a click may take, so that a click that does not get through is reported as one.
+const LONGEST_DOWNLOAD = 30000; // milliseconds
+
 /** The files that are offered now, as buffers: [{ name, buffer }] */
 export async function savedFiles(page) {
   await page.locator('.res li').first().waitFor();
   const files = [];
   for (const button of await page.locator('.res li button').all()) {
-    const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: LONGEST_DOWNLOAD }),
+      button.click(),
+    ]);
     files.push({ name: download.suggestedFilename(), buffer: readFileSync(await download.path()) });
   }
   return files;

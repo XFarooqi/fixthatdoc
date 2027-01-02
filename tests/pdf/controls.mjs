@@ -81,7 +81,9 @@ await suite(check => {
       async ({ page, problems }) => {
         await open(page, tool, ...files);
         await page.locator('.side .btn.wide').waitFor();
-        await page.waitForTimeout(600); // previews bring controls of their own
+        // Previews bring controls of their own, and on a slow computer they take a while.
+        await page.evaluate(() => DC.currentPage().opening);
+        await page.waitForTimeout(100);
         const used = await useAllControls(page, problems);
         assert.ok(used.length || NOTHING_TO_PRESS.includes(tool), 'no controls');
       },
